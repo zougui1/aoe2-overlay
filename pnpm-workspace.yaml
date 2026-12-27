@@ -2,3 +2,5 @@ allowBuilds:
   electron: true
   # Only needed for Squirrel installers, the Windows build uses NSIS.
   electron-winstaller: false
+  # Comes with prebuilt binaries.
+  uiohook-napi: false

@@ -9,6 +9,11 @@ import {
 import { createHotkeyWindow } from "./features/game-hotkeys/hotkeyWindow";
 import { registerGameHotkeyIpc } from "./features/game-hotkeys/ipc";
 import { registerKeybindingIpc } from "./features/keybindings/ipc";
+import {
+  startKeyListener,
+  stopKeyListener,
+} from "./features/keybindings/keyListener";
+import { isKeybindingInput } from "./features/keybindings/shortcuts";
 import { registerOverlayIpc } from "./features/overlay/ipc";
 import { applyOverlays } from "./features/overlay/overlays";
 import { applyPositions, getOverlayRect } from "./features/overlay/placement";
@@ -79,6 +84,14 @@ registerKeybindingIpc();
 registerOverlayIpc();
 registerSettingsIpc();
 
+app.on("web-contents-created", (_event, contents) => {
+  contents.on("before-input-event", (event, input) => {
+    if (input.type === "keyDown" && isKeybindingInput(input)) {
+      event.preventDefault();
+    }
+  });
+});
+
 app.on("browser-window-focus", applySettingsCover);
 
 // Delayed because the focus may be moving to another one of our windows.
@@ -90,6 +103,8 @@ app.on("before-quit", () => {
   state.quitting = true;
   stopGameHotkeys();
 });
+
+app.on("will-quit", stopKeyListener);
 
 app.on("window-all-closed", () => {
   // macOS apps usually stay active until the user quits with Cmd + Q.
@@ -106,7 +121,8 @@ app.on("activate", () => {
   }
 });
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  await startKeyListener();
   createWindows();
 
   // Overlays fall back to their default position while their screen is unplugged.

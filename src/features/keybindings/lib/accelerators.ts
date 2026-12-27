@@ -5,6 +5,11 @@ type PressedKey = {
   typing: boolean;
 };
 
+type KeyInput = Pick<
+  KeyboardEvent,
+  "code" | "key" | "ctrlKey" | "altKey" | "shiftKey" | "metaKey"
+>;
+
 type AcceleratorResult = { accelerator: string } | { error: string };
 
 // The keys of the objects below are KeyboardEvent.code values.
@@ -54,7 +59,7 @@ const keyLabels: Record<string, string> = {
   PageDown: "Page Down",
 };
 
-function getPressedKey({ code, key }: KeyboardEvent): PressedKey | null {
+function getPressedKey({ code, key }: KeyInput): PressedKey | null {
   if (numpadKeys[code]) {
     return { name: numpadKeys[code], typing: false };
   }
@@ -87,7 +92,7 @@ function getPressedKey({ code, key }: KeyboardEvent): PressedKey | null {
 }
 
 /** Returns null while only modifiers are pressed. */
-export function getAccelerator(event: KeyboardEvent): AcceleratorResult | null {
+export function getAccelerator(event: KeyInput): AcceleratorResult | null {
   if (modifierKeys.includes(event.key)) {
     return null;
   }

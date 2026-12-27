@@ -11,6 +11,8 @@
     "dist",
     "dist-electron"
   ],
+  // The only native module, uiohook-napi, comes with prebuilt binaries.
+  "npmRebuild": false,
   "afterPack": "scripts/afterPack.cjs",
   "toolsets": {
     // The default AppImage runtime needs FUSE 2, which most recent distros don't

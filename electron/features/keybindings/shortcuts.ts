@@ -1,4 +1,5 @@
-import { globalShortcut } from "electron";
+import { getAccelerator } from "@/features/keybindings/lib/accelerators";
+import { globalShortcut, Input } from "electron";
 import { state } from "../../state";
 import { broadcast, windows } from "../../windows";
 import { setHidden } from "../overlay/interactivity";
@@ -10,6 +11,7 @@ import {
   keybindingLabels,
   Keybindings,
 } from "./keybindings";
+import { isListening, listenTo, stopListeningTo } from "./keyListener";
 
 const registeredAccelerators = new Map<KeybindingAction, string>();
 
@@ -20,6 +22,10 @@ function getTaskIndex(action: KeybindingAction): number {
 /** Keys that would do nothing right now are left to the game. */
 function isActive(action: KeybindingAction): boolean {
   if (state.keybindingsSuspended || state.repositioning) {
+    return false;
+  }
+
+  if (state.hidden && action !== "toggleHidden") {
     return false;
   }
 
@@ -43,6 +49,7 @@ function runAction(action: KeybindingAction) {
   switch (action) {
     case "toggleHidden":
       setHidden(!state.hidden);
+      applyKeybindings();
       break;
 
     case "nextStep":
@@ -62,13 +69,48 @@ function runAction(action: KeybindingAction) {
   }
 }
 
+/** globalShortcut keeps the keys from the game, so it's only a fallback. */
 function register(accelerator: string, callback: () => void): boolean {
+  if (isListening()) {
+    listenTo(accelerator, callback);
+    return true;
+  }
+
   try {
     return globalShortcut.register(accelerator, callback);
   } catch {
     // Invalid accelerators throw.
     return false;
   }
+}
+
+function unregister(accelerator: string) {
+  if (isListening()) {
+    stopListeningTo(accelerator);
+  } else {
+    globalShortcut.unregister(accelerator);
+  }
+}
+
+/**
+ * Whether the keys pressed in one of our windows trigger an action. They
+ * shouldn't also be typed there, unlike in the game.
+ */
+export function isKeybindingInput(input: Input): boolean {
+  const result = getAccelerator({
+    code: input.code,
+    key: input.key,
+    ctrlKey: input.control,
+    altKey: input.alt,
+    shiftKey: input.shift,
+    metaKey: input.meta,
+  });
+
+  if (!result || "error" in result) {
+    return false;
+  }
+
+  return [...registeredAccelerators.values()].includes(result.accelerator);
 }
 
 export function applyKeybindings() {
@@ -80,7 +122,7 @@ export function applyKeybindings() {
       continue;
     }
 
-    globalShortcut.unregister(accelerator);
+    unregister(accelerator);
     registeredAccelerators.delete(action);
   }
 
@@ -129,7 +171,7 @@ export function setKeybinding(
     return "Already used by another app";
   }
 
-  globalShortcut.unregister(accelerator);
+  unregister(accelerator);
   changeKeybindings({ ...state.keybindings, [action]: accelerator });
 
   return null;
