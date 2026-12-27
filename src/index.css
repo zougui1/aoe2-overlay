@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  box-sizing: border-box;
+
+  color-scheme: light dark;
+  color: #fff;
+  background-color: transparent;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: flex-end;
+}
+
+/* Custom properties have to be registered to be animated. */
+@property --cover {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Cuts out the area of the settings window, see SettingsCover. */
+.settings-cover {
+  mask-image:
+    linear-gradient(#000, #000),
+    linear-gradient(rgb(0 0 0 / var(--cover)), rgb(0 0 0 / var(--cover)));
+  mask-size:
+    100% 100%,
+    0 0;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+  transition: --cover 150ms ease-out;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  width: 100%;
+  margin: 0;
+}
+
+/* Keeps the text readable over any part of the game. */
+@utility text-outline {
+  text-shadow:
+    0 0 2px rgb(0 0 0 / 0.9),
+    0 1px 3px rgb(0 0 0 / 0.8);
+}
+
+.icon {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.8));
+}
+
+.scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+}

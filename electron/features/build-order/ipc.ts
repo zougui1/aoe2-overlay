@@ -1,0 +1,96 @@
+import { ipcMain } from "electron";
+import type { Prefill } from "@/features/build-order/lib/prefill";
+import type { BuildOrder } from "@/features/build-order/types";
+import { state } from "../../state";
+import { broadcast, windows } from "../../windows";
+import { openSettings } from "../settings/settingsWindow";
+import {
+  addBuildOrder,
+  loadBuildOrders,
+  updateBuildOrder,
+} from "./buildOrderStore";
+import { setPickerClickThrough } from "./pickerWindow";
+
+let lastRequestId = 0;
+
+function requestBuildOrder(prefill: Prefill) {
+  lastRequestId += 1;
+  state.newBuildOrderRequest = { id: lastRequestId, prefill };
+
+  if (!windows.settings) {
+    openSettings("buildOrders");
+    return;
+  }
+
+  windows.settings.webContents.send(
+    "new-build-order-requested",
+    state.newBuildOrderRequest,
+  );
+  windows.settings.focus();
+}
+
+function handleAdd(buildOrder: BuildOrder): string | null {
+  const error = addBuildOrder(buildOrder);
+
+  if (!error) {
+    broadcast("build-orders-changed", loadBuildOrders());
+  }
+
+  return error;
+}
+
+function handleUpdate(
+  previousTitle: string,
+  buildOrder: BuildOrder,
+): string | null {
+  const error = updateBuildOrder(previousTitle, buildOrder);
+
+  if (error) {
+    return error;
+  }
+
+  broadcast("build-orders-changed", loadBuildOrders());
+  windows.picker?.webContents.send(
+    "build-order-updated",
+    previousTitle,
+    buildOrder,
+  );
+
+  return null;
+}
+
+export function registerBuildOrderIpc() {
+  ipcMain.handle("get-build-orders", loadBuildOrders);
+
+  ipcMain.handle("add-build-order", (_event, buildOrder: BuildOrder) => {
+    return handleAdd(buildOrder);
+  });
+
+  ipcMain.handle(
+    "update-build-order",
+    (_event, previousTitle: string, buildOrder: BuildOrder) => {
+      return handleUpdate(previousTitle, buildOrder);
+    },
+  );
+
+  ipcMain.on("create-build-order", (_event, prefill: Prefill) => {
+    requestBuildOrder(prefill);
+  });
+
+  ipcMain.handle("get-new-build-order-request", () => {
+    return state.newBuildOrderRequest;
+  });
+
+  ipcMain.on("set-click-through", (_event, clickThrough: boolean) => {
+    setPickerClickThrough(clickThrough);
+  });
+
+  ipcMain.handle("get-build-order-view", () => state.buildOrderView);
+
+  ipcMain.on("set-build-order-view", (_event, view: unknown) => {
+    state.buildOrderView = view;
+    windows.buildOrder?.webContents.send("build-order-view-changed", view);
+  });
+
+  ipcMain.handle("get-build-order-layout", () => state.buildOrderLayout);
+}
