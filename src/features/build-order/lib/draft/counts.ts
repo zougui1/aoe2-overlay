@@ -1,13 +1,19 @@
 import type { Civ } from "../../data/civs";
 import type { GameMap } from "../../data/maps";
 import { stageKeys } from "../../data/stages";
-import { taskInfos } from "../../data/taskInfos";
+import { countsVillagers, taskInfos } from "../../data/taskInfos";
+import type { Age } from "../../data/townCenter";
 import { Resource, resources } from "../../types";
+import { getTownCenterWork } from "./townCenterWork";
 import type { Draft, DraftStep } from "./types";
 
-type Counts = {
+export type Counts = {
   totals: Record<Resource, number>;
   vilPop: number;
+  /** Game seconds the town center has worked for, if it was never idle. */
+  townCenterTime: number;
+  /** The last age researched. */
+  age: Age;
 };
 
 export type StepCounts = Counts & {
@@ -17,10 +23,17 @@ export type StepCounts = Counts & {
 const initialCounts: Counts = {
   totals: { food: 0, wood: 0, gold: 0, stone: 0 },
   vilPop: 0,
+  townCenterTime: 0,
+  age: "dark",
 };
 
 /** Counts after a step: the typed ones, or the previous ones plus the new villagers. */
-function addStepCounts({ totals, vilPop }: Counts, step: DraftStep): Counts {
+function addStepCounts(
+  counts: Counts,
+  step: DraftStep,
+  civ: Civ | undefined,
+): Counts {
+  const { totals, vilPop } = counts;
   const vils = Number(step.vils);
   const gathered = step.taskIcon && taskInfos[step.taskIcon].resource;
   const newTotals = { ...totals };
@@ -33,9 +46,13 @@ function addStepCounts({ totals, vilPop }: Counts, step: DraftStep): Counts {
     }
   }
 
+  const newVils = countsVillagers(step.taskIcon) ? vils : 0;
+  const newVilPop = step.vilPop ? Number(step.vilPop) : vilPop + newVils;
+
   return {
     totals: newTotals,
-    vilPop: step.vilPop ? Number(step.vilPop) : vilPop + vils,
+    vilPop: newVilPop,
+    ...getTownCenterWork(counts, newVilPop, step.taskIcon, civ),
   };
 }
 
@@ -64,9 +81,15 @@ export function getCounts(
     const previous = steps
       .slice(0, index)
       .filter((other) => isPlayedWith(other, civ, map))
-      .reduce(addStepCounts, initialCounts);
+      .reduce(
+        (counts, other) => addStepCounts(counts, other, civ),
+        initialCounts,
+      );
 
-    countsById.set(step.id, { ...addStepCounts(previous, step), previous });
+    countsById.set(step.id, {
+      ...addStepCounts(previous, step, civ),
+      previous,
+    });
   });
 
   return countsById;

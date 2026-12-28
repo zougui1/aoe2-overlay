@@ -1,6 +1,7 @@
 import type { Civ } from "../../data/civs";
 import type { GameMap } from "../../data/maps";
 import { Stage, stageKeys } from "../../data/stages";
+import { getRequiredResearches } from "../../data/townCenter";
 import { createEmptyStep, getStepCivs } from "./draft";
 import type { Draft, DraftStep } from "./types";
 
@@ -136,6 +137,55 @@ export function removeStep(
   return withStage(draft, stage, steps.toSpliced(index, 1, ...kept));
 }
 
+/**
+ * Adds the age researches needed to get to a stage, at the end of the stage
+ * before each of them, for the civs that don't have them yet.
+ */
+function addMissingResearches(
+  draft: Draft,
+  stage: Stage,
+  addedStep: DraftStep,
+): Draft {
+  const steps = stageKeys.flatMap((key) => draft.rows[key]);
+  let newDraft = draft;
+
+  for (const research of getRequiredResearches(stage)) {
+    const researchSteps = steps.filter((step) => {
+      return step.taskIcon === research.icon;
+    });
+
+    // Without any civ in the draft, a single step is enough.
+    const missingCivs = getStepCivs(draft, addedStep).filter((civ) => {
+      return !researchSteps.some((step) => {
+        return getStepCivs(draft, step).includes(civ);
+      });
+    });
+    const isMissing =
+      draft.civs.length > 0
+        ? missingCivs.length > 0
+        : researchSteps.length === 0;
+
+    if (!isMissing) {
+      continue;
+    }
+
+    const previousStage = stageKeys[stageKeys.indexOf(research.stage) - 1];
+    const isForEveryCiv = missingCivs.length === draft.civs.length;
+
+    newDraft = withStage(newDraft, previousStage, [
+      ...newDraft.rows[previousStage],
+      {
+        ...createEmptyStep(),
+        taskIcon: research.icon,
+        addedFrom: addedStep.addedFrom,
+        civs: isForEveryCiv ? [] : missingCivs,
+      },
+    ]);
+  }
+
+  return newDraft;
+}
+
 /** Without an index to add it after, the step goes at the end of the stage. */
 export function addStep(
   draft: Draft,
@@ -157,8 +207,14 @@ export function addStep(
   });
   const insertIndex = nextStep?.index ?? steps.length;
 
+  const newDraft = withStage(
+    draft,
+    stage,
+    steps.toSpliced(insertIndex, 0, step),
+  );
+
   return {
-    draft: withStage(draft, stage, steps.toSpliced(insertIndex, 0, step)),
+    draft: addMissingResearches(newDraft, stage, step),
     id: step.id,
   };
 }

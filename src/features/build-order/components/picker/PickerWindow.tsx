@@ -166,6 +166,24 @@ export function PickerWindow() {
     );
   }, [buildOrder, variant, resetTasks]);
 
+  // Go back to the picker when the current build order gets deleted.
+  useEffect(() => {
+    return window.ipcRenderer.on(
+      "build-order-deleted",
+      (_event, deletedTitle: string) => {
+        if (deletedTitle !== buildOrder?.title) {
+          return;
+        }
+
+        setBuildOrder(null);
+        setVariant({});
+        setPickerOpen(true);
+        setStepIndex(0);
+        resetTasks();
+      },
+    );
+  }, [buildOrder, resetTasks]);
+
   const selectBuildOrder = (selected: BuildOrder, selectedVariant: Variant) => {
     const isSame =
       selected.title === buildOrder?.title &&

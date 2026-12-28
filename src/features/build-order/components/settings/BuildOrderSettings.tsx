@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { getTagLabel } from "../../data/tags";
 import { useBuildOrders } from "../../hooks/useBuildOrders";
 import { useHasDraft } from "../../hooks/useHasDraft";
@@ -9,6 +9,8 @@ import { getAges, searchBuildOrders } from "../../lib/search";
 import { getSteps } from "../../lib/steps";
 import type { BuildOrder } from "../../types";
 import { BuildOrderForm } from "../form/BuildOrderForm";
+import { BuildOrderMenu } from "./BuildOrderMenu";
+import { DeleteBuildOrderDialog } from "./DeleteBuildOrderDialog";
 
 type Props = {
   /** Opens the form right away when set. */
@@ -25,6 +27,8 @@ export function BuildOrderSettings({ prefill }: Props) {
   const [form, setForm] = useState<FormState | null>(
     prefill ? { prefill } : null,
   );
+  const [deletingTitle, setDeletingTitle] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const hasDraft = useHasDraft();
   const [search, setSearch] = useState("");
   const filtered = searchBuildOrders(buildOrders, search);
@@ -44,6 +48,7 @@ export function BuildOrderSettings({ prefill }: Props) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex gap-2 p-3 pb-2">
         <input
+          ref={searchRef}
           autoFocus
           type="search"
           aria-label="Search build orders"
@@ -80,9 +85,21 @@ export function BuildOrderSettings({ prefill }: Props) {
             key={buildOrder.title}
             buildOrder={buildOrder}
             onEdit={() => setForm({ editing: buildOrder })}
+            onDelete={() => setDeletingTitle(buildOrder.title)}
           />
         ))}
       </ul>
+
+      {deletingTitle !== null && (
+        <DeleteBuildOrderDialog
+          title={deletingTitle}
+          onClose={() => setDeletingTitle(null)}
+          onDeleted={() => {
+            setDeletingTitle(null);
+            searchRef.current?.focus();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -90,17 +107,18 @@ export function BuildOrderSettings({ prefill }: Props) {
 type BuildOrderItemProps = {
   buildOrder: BuildOrder;
   onEdit: () => void;
+  onDelete: () => void;
 };
 
-function BuildOrderItem({ buildOrder, onEdit }: BuildOrderItemProps) {
+function BuildOrderItem({ buildOrder, onEdit, onDelete }: BuildOrderItemProps) {
   const { title, tags = [] } = buildOrder;
 
   return (
-    <li>
+    <li className="flex items-center gap-1 rounded-md pr-1 transition hover:bg-amber-300/15">
       <button
         onClick={onEdit}
         title="Edit"
-        className="flex w-full items-center gap-4 rounded-md px-2 py-2 text-left transition hover:bg-amber-300/15"
+        className="flex min-w-0 flex-1 items-center gap-4 rounded-md px-2 py-2 text-left"
       >
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-semibold">{title}</span>
@@ -128,6 +146,7 @@ function BuildOrderItem({ buildOrder, onEdit }: BuildOrderItemProps) {
           {getSteps(buildOrder).length} steps
         </span>
       </button>
+      <BuildOrderMenu title={title} onDelete={onDelete} />
     </li>
   );
 }

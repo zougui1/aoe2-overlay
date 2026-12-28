@@ -6,7 +6,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { taskIconKeys, taskInfos } from "../../data/taskInfos";
+import {
+  getGroupIcons,
+  TaskGroup,
+  taskGroups,
+  taskInfos,
+} from "../../data/taskInfos";
 import { taskIcons } from "../../lib/icons";
 import type { TaskIcon } from "../../types";
 
@@ -18,16 +23,46 @@ type Props = {
   onClose: () => void;
 };
 
-const COLUMNS = 7;
+const COLUMNS = 9;
 /** Space around the popup, in pixels. */
 const GAP = 6;
 
-const arrowOffsets: Record<string, number> = {
-  ArrowLeft: -1,
-  ArrowRight: 1,
-  ArrowUp: -COLUMNS,
-  ArrowDown: COLUMNS,
-};
+const groups = (Object.keys(taskGroups) as TaskGroup[]).map((group) => ({
+  key: group,
+  label: taskGroups[group],
+  icons: getGroupIcons(group),
+}));
+
+/** The icons as they're laid out, each group starts on a new row. */
+const iconRows = groups.flatMap(({ icons }) => {
+  const rowCount = Math.ceil(icons.length / COLUMNS);
+
+  return Array.from({ length: rowCount }, (_, row) => {
+    return icons.slice(row * COLUMNS, (row + 1) * COLUMNS);
+  });
+});
+
+const orderedIcons = iconRows.flat();
+
+/** The icon an arrow key goes to, if any. */
+function getNextIcon(icon: TaskIcon, key: string): TaskIcon | undefined {
+  const index = orderedIcons.indexOf(icon);
+
+  if (key === "ArrowLeft") {
+    return orderedIcons[index - 1];
+  }
+
+  if (key === "ArrowRight") {
+    return orderedIcons[index + 1];
+  }
+
+  const rowIndex = iconRows.findIndex((row) => row.includes(icon));
+  const column = iconRows[rowIndex].indexOf(icon);
+  const nextRow = iconRows[key === "ArrowUp" ? rowIndex - 1 : rowIndex + 1];
+
+  // Rows can be shorter than the previous one.
+  return nextRow?.[Math.min(column, nextRow.length - 1)];
+}
 
 export function TaskIconPicker({
   anchorRef,
@@ -53,7 +88,8 @@ export function TaskIconPicker({
 
       setPosition({
         left: anchor.left,
-        top: fitsBelow ? below : anchor.top - GAP - height,
+        // It covers the button when there's no room on either side.
+        top: fitsBelow ? below : Math.max(GAP, anchor.top - GAP - height),
       });
     };
 
@@ -87,9 +123,7 @@ export function TaskIconPicker({
       return;
     }
 
-    const offset = arrowOffsets[event.key];
-
-    if (!offset) {
+    if (!event.key.startsWith("Arrow")) {
       return;
     }
 
@@ -100,7 +134,16 @@ export function TaskIconPicker({
       return button === document.activeElement;
     });
 
-    buttons[focusedIndex + offset]?.focus();
+    if (focusedIndex === -1) {
+      return;
+    }
+
+    // The buttons are in the same order as the icons.
+    const nextIcon = getNextIcon(orderedIcons[focusedIndex], event.key);
+
+    if (nextIcon) {
+      buttons[orderedIcons.indexOf(nextIcon)].focus();
+    }
   };
 
   return (
@@ -108,7 +151,7 @@ export function TaskIconPicker({
       ref={ref}
       role="dialog"
       aria-label="Pick an icon"
-      style={{ ...position, gridTemplateColumns: `repeat(${COLUMNS}, auto)` }}
+      style={position}
       // Clicking between the icons shouldn't take the focus out of the popup.
       onMouseDown={(event) => event.preventDefault()}
       onBlur={(event) => {
@@ -121,19 +164,34 @@ export function TaskIconPicker({
         }
       }}
       onKeyDown={handleKeyDown}
-      className="fixed z-20 grid gap-1 rounded-md border border-white/15 bg-neutral-900 p-1.5 shadow-lg shadow-black/50"
+      className="fixed z-20 flex flex-col gap-2 rounded-md border border-white/15 bg-neutral-900 p-1.5 shadow-lg shadow-black/50"
     >
-      {taskIconKeys.map((icon) => (
-        <button
-          key={icon}
-          onClick={() => onPick(icon === selected ? undefined : icon)}
-          aria-pressed={icon === selected}
-          aria-label={taskInfos[icon].label}
-          title={taskInfos[icon].label}
-          className={`flex size-9 items-center justify-center rounded-md outline-none hover:bg-amber-300/15 focus:bg-amber-300/15 ${icon === selected ? "ring-1 ring-amber-300/40" : ""}`}
-        >
-          <img src={taskIcons[icon]} className="icon size-7 object-contain" />
-        </button>
+      {groups.map(({ key, label, icons }) => (
+        <div key={key} role="group" aria-label={label}>
+          <div className="px-1 pb-0.5 text-[10px] font-bold tracking-wider text-white/60 uppercase">
+            {label}
+          </div>
+          <div
+            style={{ gridTemplateColumns: `repeat(${COLUMNS}, auto)` }}
+            className="grid justify-start gap-1"
+          >
+            {icons.map((icon) => (
+              <button
+                key={icon}
+                onClick={() => onPick(icon === selected ? undefined : icon)}
+                aria-pressed={icon === selected}
+                aria-label={taskInfos[icon].label}
+                title={taskInfos[icon].label}
+                className={`flex size-9 items-center justify-center rounded-md outline-none hover:bg-amber-300/15 focus:bg-amber-300/15 ${icon === selected ? "ring-1 ring-amber-300/40" : ""}`}
+              >
+                <img
+                  src={taskIcons[icon]}
+                  className="icon size-7 object-contain"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
       ))}
     </div>
   );

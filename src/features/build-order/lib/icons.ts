@@ -38,6 +38,19 @@ export const taskIcons: Record<TaskIcon, string> = {
   BOW_SAW: getIcon("bow_saw"),
   LOOM: getIcon("loom"),
   HEAVY_PLOW: getIcon("heavy_plow"),
+  BARRACKS: getIcon("barracks"),
+  ARCHERY_RANGE: getIcon("archery_range"),
+  STABLE: getIcon("stable"),
+  SIEGE_WORKSHOP: getIcon("siege_workshop"),
+  MONASTERY: getIcon("monastery"),
+  DOCK: getIcon("dock"),
+  PALISADE_WALL: getIcon("palisade_wall"),
+  WATCH_TOWER: getIcon("watch_tower"),
+  VILLAGER: getIcon("female_villager"),
+  SPEARMAN: getIcon("spearman"),
+  ARCHER: getIcon("archer"),
+  SCOUT: getIcon("scout_cavalry"),
+  FISHING_SHIP: getIcon("fishing_ship"),
 };
 
 export const resourceIcons: Record<Resource, string> = {

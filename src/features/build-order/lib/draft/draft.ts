@@ -1,7 +1,9 @@
 import type { Civ } from "../../data/civs";
 import { stageKeys } from "../../data/stages";
 import { taskInfos } from "../../data/taskInfos";
+import { getAgeResearch } from "../../data/townCenter";
 import { resources } from "../../types";
+import type { Counts } from "./counts";
 import type { Draft, DraftStep } from "./types";
 
 export function createEmptyStep(): DraftStep {
@@ -60,23 +62,39 @@ export function isDraftEmpty(draft: Draft): boolean {
   );
 }
 
-export function suggestNote(step: DraftStep): string {
+function formatTime(gameSeconds: number): string {
+  const rounded = Math.round(gameSeconds);
+  const seconds = String(rounded % 60).padStart(2, "0");
+
+  return `${Math.floor(rounded / 60)}:${seconds}`;
+}
+
+/** With the counts of the step, the age researches also get their landing time. */
+export function suggestNote(step: DraftStep, counts?: Counts): string {
   if (!step.taskIcon) {
     return "";
   }
 
-  const { target, note } = taskInfos[step.taskIcon];
+  const { target, note, unit } = taskInfos[step.taskIcon];
   const vils = Number(step.vils);
 
   if (vils > 0 && target) {
     return `Send ${vils} villager${vils > 1 ? "s" : ""} to ${target}`;
   }
 
+  if (vils > 0 && unit) {
+    return `Make ${vils} ${vils > 1 ? unit.many : unit.one}`;
+  }
+
+  if (counts && getAgeResearch(step.taskIcon)) {
+    return `${note} (perfect landing time: ${formatTime(counts.townCenterTime)})`;
+  }
+
   return note ?? "";
 }
 
-export function getNote(step: DraftStep): string {
-  return step.note.trim() || suggestNote(step);
+export function getNote(step: DraftStep, counts?: Counts): string {
+  return step.note.trim() || suggestNote(step, counts);
 }
 
 /** The civs of the draft that play a step. */

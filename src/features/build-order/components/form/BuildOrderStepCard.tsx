@@ -1,7 +1,7 @@
 import { KeyboardEvent, ReactNode, useRef, useState } from "react";
 import { Civ, civs } from "../../data/civs";
 import { GameMap, getMapLabel } from "../../data/maps";
-import { taskInfos } from "../../data/taskInfos";
+import { countsVillagers, taskInfos } from "../../data/taskInfos";
 import type { StepCounts } from "../../lib/draft/counts";
 import { suggestNote } from "../../lib/draft/draft";
 import type { DraftStep } from "../../lib/draft/types";
@@ -96,7 +96,7 @@ export function BuildOrderStepCard({
         </button>
         <NumberInput
           ref={vilsRef}
-          label="New villagers"
+          label={countsVillagers(step.taskIcon) ? "New villagers" : "New units"}
           prefix="+"
           placeholder="0"
           value={step.vils}
@@ -107,7 +107,7 @@ export function BuildOrderStepCard({
           onChange={(event) => onChange({ note: event.target.value })}
           aria-label="Instruction"
           aria-invalid={showErrors && isStepInvalid(step)}
-          placeholder={suggestNote(step) || "What to do…"}
+          placeholder={suggestNote(step, counts) || "What to do…"}
           className={`${inputStyle} min-w-0 flex-1`}
         />
         <div className="flex shrink-0">

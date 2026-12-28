@@ -21,6 +21,7 @@ import {
 } from "../../lib/draft/validation";
 import type { Prefill } from "../../lib/prefill";
 import type { BuildOrder } from "../../types";
+import { DeleteBuildOrderDialog } from "../settings/DeleteBuildOrderDialog";
 import { CivTabs } from "./CivTabs";
 import { DraftDetails } from "./DraftDetails";
 import { StageSteps } from "./StageSteps";
@@ -90,6 +91,7 @@ export function BuildOrderForm({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useSuspendedKeybindings(true);
@@ -226,6 +228,15 @@ export function BuildOrderForm({
         <h3 className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">
           {editing ? "Edit build order" : "New build order"}
         </h3>
+        {editing && (
+          <button
+            onClick={() => setConfirmingDelete(true)}
+            disabled={saving}
+            className="ml-auto rounded px-1.5 py-0.5 text-xs text-red-300 enabled:hover:bg-red-600/30 disabled:opacity-40"
+          >
+            Delete
+          </button>
+        )}
       </div>
 
       <div className="scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pt-1 pb-3">
@@ -290,6 +301,14 @@ export function BuildOrderForm({
           {editing ? "Save changes" : "Save build order"}
         </button>
       </footer>
+
+      {editing && confirmingDelete && (
+        <DeleteBuildOrderDialog
+          title={editing.title}
+          onClose={() => setConfirmingDelete(false)}
+          onDeleted={onClose}
+        />
+      )}
     </div>
   );
 }

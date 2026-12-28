@@ -12,7 +12,7 @@ type RowVariant = {
 
 function toRow(step: DraftStep, counts: StepCounts): TableRow {
   const { totals, vilPop, previous } = counts;
-  const row: TableRow = { note: getNote(step) };
+  const row: TableRow = { note: getNote(step, counts) };
 
   if (step.taskIcon) {
     row.taskIcon = step.taskIcon;

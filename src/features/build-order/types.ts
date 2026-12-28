@@ -24,7 +24,20 @@ export type TaskIcon =
   | "CASTLE"
   | "BOW_SAW"
   | "LOOM"
-  | "HEAVY_PLOW";
+  | "HEAVY_PLOW"
+  | "BARRACKS"
+  | "ARCHERY_RANGE"
+  | "STABLE"
+  | "SIEGE_WORKSHOP"
+  | "MONASTERY"
+  | "DOCK"
+  | "PALISADE_WALL"
+  | "WATCH_TOWER"
+  | "VILLAGER"
+  | "SPEARMAN"
+  | "ARCHER"
+  | "SCOUT"
+  | "FISHING_SHIP";
 
 export const resources = ["food", "wood", "gold", "stone"] as const;
 
@@ -34,11 +47,11 @@ export type Resource = (typeof resources)[number];
 // (projects/aoe2/src), so build orders can be copied from one to the other.
 
 export interface TableRow {
-  /** New villagers. Can be "-" in build orders written by hand. */
+  /** New villagers, or units if the icon is one. Can be "-" in build orders written by hand. */
   vils?: number | string;
   taskIcon?: TaskIcon;
   note: string;
-  /** Total villagers on each resource. */
+  /** Total villagers on each resource, and fishing ships for food. */
   resources?: Partial<Record<Resource, number | string>>;
   /** Total villagers. */
   vilPop?: number | string;

@@ -98,3 +98,13 @@ export function updateBuildOrder(
     return saved.with(index, buildOrder);
   });
 }
+
+export function deleteBuildOrder(title: string): string | null {
+  return changeStore((saved) => {
+    const index = saved.findIndex((other) => {
+      return isBuildOrder(other) && other.title === title;
+    });
+
+    return index === -1 ? saved : saved.toSpliced(index, 1);
+  });
+}

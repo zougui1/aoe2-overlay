@@ -148,6 +148,13 @@ export function toDraft(buildOrder: BuildOrder): Draft {
       const counts = getCounts(draft).get(step.id)!;
 
       fillCounts(step, rows[index], counts, hasVariants);
+
+      // The landing time depends on the counts that were just filled in.
+      const filledCounts = getCounts(draft).get(step.id)!;
+
+      if (step.note.trim() === suggestNote(step, filledCounts)) {
+        step.note = "";
+      }
     });
   }
 

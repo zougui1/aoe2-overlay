@@ -33,11 +33,17 @@ export function BuildOrderPicker({
   const hasDraft = useHasDraft();
   const [search, setSearch] = useState("");
   // The build order whose map and civ are being picked.
-  const [picking, setPicking] = useState<Picking | null>(null);
+  const [pickingState, setPicking] = useState<Picking | null>(null);
   // Row picked with the arrow keys or the mouse, defaults to the active one.
   const [highlight, setHighlight] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+
+  // It may have been deleted in the settings in the meantime.
+  const pickingExists = buildOrders.some((buildOrder) => {
+    return buildOrder.title === pickingState?.buildOrder.title;
+  });
+  const picking = pickingExists ? pickingState : null;
 
   const pickStep =
     picking && getPickSteps(picking.buildOrder)[picking.stepIndex];

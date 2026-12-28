@@ -6,6 +6,7 @@ import { broadcast, windows } from "../../windows";
 import { openSettings } from "../settings/settingsWindow";
 import {
   addBuildOrder,
+  deleteBuildOrder,
   loadBuildOrders,
   updateBuildOrder,
 } from "./buildOrderStore";
@@ -59,6 +60,19 @@ function handleUpdate(
   return null;
 }
 
+function handleDelete(title: string): string | null {
+  const error = deleteBuildOrder(title);
+
+  if (error) {
+    return error;
+  }
+
+  broadcast("build-orders-changed", loadBuildOrders());
+  windows.picker?.webContents.send("build-order-deleted", title);
+
+  return null;
+}
+
 export function registerBuildOrderIpc() {
   ipcMain.handle("get-build-orders", loadBuildOrders);
 
@@ -72,6 +86,10 @@ export function registerBuildOrderIpc() {
       return handleUpdate(previousTitle, buildOrder);
     },
   );
+
+  ipcMain.handle("delete-build-order", (_event, title: string) => {
+    return handleDelete(title);
+  });
 
   ipcMain.on("create-build-order", (_event, prefill: Prefill) => {
     requestBuildOrder(prefill);
