@@ -121,6 +121,21 @@ export const taskInfos: Record<TaskIcon, TaskInfo> = {
     group: "upgrades",
     note: "Research heavy plow",
   },
+  FORGING: {
+    label: "Forging",
+    group: "upgrades",
+    note: "Research forging",
+  },
+  INFANTRY_ARMOR: {
+    label: "Infantry armor",
+    group: "upgrades",
+    note: "Research infantry armor",
+  },
+  CAVALRY_ARMOR: {
+    label: "Cavalry armor",
+    group: "upgrades",
+    note: "Research cavalry armor",
+  },
   FLETCHING: {
     label: "Fletching",
     group: "upgrades",
