@@ -1,4 +1,5 @@
-// The aliases are only used to search.
+// The aliases are only used to search. The acronym replaces the label in the
+// build order lists.
 export const tags = {
   boom: { label: "Boom", aliases: [] },
   aggressive: { label: "Aggressive", aliases: ["aggro"] },
@@ -11,6 +12,7 @@ export const tags = {
   militia: { label: "Militia", aliases: ["drush"] },
   maa: {
     label: "Man-at-Arms (MAA)",
+    acronym: "MAA",
     aliases: ["maa", "men-at-arms", "man-at-arms"],
   },
   scout: { label: "Scout", aliases: ["scouts"] },
@@ -27,6 +29,7 @@ export const tags = {
   eagle: { label: "Eagle Scout", aliases: ["eagle", "eagles", "eagle scouts"] },
   ca: {
     label: "Cav Archer (CA)",
+    acronym: "CA",
     aliases: ["ca", "cavalry archer", "cavalry archers", "cav archer"],
   },
   steppeLancer: {
@@ -44,13 +47,17 @@ export const tags = {
   },
   uu: {
     label: "Unique Unit (UU)",
+    acronym: "UU",
     aliases: ["uu", "unique unit", "unique units"],
   },
   fishingShip: {
     label: "Fishing Ship",
     aliases: ["fish", "fishing", "fishing ships"],
   },
-} as const satisfies Record<string, { label: string; aliases: string[] }>;
+} as const satisfies Record<
+  string,
+  { label: string; acronym?: string; aliases: string[] }
+>;
 
 type StandardTag = keyof typeof tags;
 
@@ -63,6 +70,19 @@ function isStandardTag(tag: string): tag is StandardTag {
 
 export function getTagLabel(tag: Tag): string {
   return isStandardTag(tag) ? tags[tag].label : tag;
+}
+
+/** The acronym of a tag if it has one, otherwise its label. */
+export function getShortTagLabel(tag: Tag): string {
+  if (isStandardTag(tag)) {
+    const standardTag = tags[tag];
+
+    if ("acronym" in standardTag) {
+      return standardTag.acronym;
+    }
+  }
+
+  return getTagLabel(tag);
 }
 
 /** Everything a tag can be searched by. */

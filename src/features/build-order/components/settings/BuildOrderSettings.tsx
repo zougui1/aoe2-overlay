@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { getTagLabel } from "../../data/tags";
+import { getShortTagLabel } from "../../data/tags";
 import { useBuildOrders } from "../../hooks/useBuildOrders";
 import { useHasDraft } from "../../hooks/useHasDraft";
 import { loadDraft } from "../../lib/draft/storage";
@@ -124,7 +124,7 @@ function BuildOrderItem({ buildOrder, onEdit, onDelete }: BuildOrderItemProps) {
           <span className="truncate text-[15px] font-semibold">{title}</span>
           {tags.length > 0 && (
             <span className="truncate text-xs text-amber-200/80">
-              {tags.map(getTagLabel).join(" · ")}
+              {tags.map(getShortTagLabel).join(" · ")}
             </span>
           )}
         </span>

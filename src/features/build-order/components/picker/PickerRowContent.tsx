@@ -1,4 +1,4 @@
-import { getTagLabel } from "../../data/tags";
+import { getShortTagLabel } from "../../data/tags";
 import { getStageIcon } from "../../lib/icons";
 import type { PickOption } from "../../lib/pickSteps";
 import { getAges } from "../../lib/search";
@@ -20,7 +20,7 @@ export function BuildOrderRowContent({
         </span>
         {tags.length > 0 && (
           <span className="truncate text-[10px] text-amber-200/80">
-            {tags.map(getTagLabel).join(" · ")}
+            {tags.map(getShortTagLabel).join(" · ")}
           </span>
         )}
       </span>
