@@ -215,14 +215,14 @@ export function BuildOrderPicker({
   };
 
   return (
-    <section className="text-outline flex w-80 flex-col rounded-lg bg-black/60 p-1.5 ring-1 ring-white/10">
+    <section className="text-outline flex w-80 flex-col rounded-lg panel-background p-1.5 ring-1 ring-content/10">
       <header className="flex items-center justify-between gap-2 px-1.5 pt-0.5 pb-1">
-        <h1 className="flex min-w-0 items-baseline gap-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+        <h1 className="flex min-w-0 items-baseline gap-1.5 text-[11px] font-bold tracking-wider text-accent uppercase">
           <span className="shrink-0">
             {pickStep ? pickStep.label : "Build orders"}
           </span>
           {picking && (
-            <span className="truncate font-normal tracking-normal text-white/75 normal-case">
+            <span className="truncate font-normal tracking-normal text-content/75 normal-case">
               · {picking.buildOrder.title}
             </span>
           )}
@@ -231,7 +231,7 @@ export function BuildOrderPicker({
           {(picking || onClose) && (
             <button
               onClick={goBack}
-              className="rounded px-1.5 text-[11px] text-white/80 hover:bg-white/10 hover:text-white"
+              className="rounded px-1.5 text-[11px] text-content/80 hover:bg-content/10 hover:text-content"
             >
               Back
             </button>
@@ -252,7 +252,7 @@ export function BuildOrderPicker({
             ? `Search ${pickStep.label.toLowerCase()}…`
             : "Search by name, tag, civ, map…"
         }
-        className="mb-1 w-full rounded-md bg-black/40 px-2 py-1 text-[13px] text-white ring-1 ring-white/15 outline-none placeholder:text-white/50 focus:ring-amber-300/50"
+        className="mb-1 w-full rounded-md bg-surface/40 px-2 py-1 text-[13px] text-content ring-1 ring-content/15 outline-none placeholder:text-content/50 focus:ring-accent/50"
       />
 
       <ul
@@ -260,12 +260,12 @@ export function BuildOrderPicker({
         className="scrollbar flex max-h-96 min-h-0 flex-col gap-0.5 overflow-y-auto pr-0.5"
       >
         {rowCount === 0 && (
-          <li className="flex flex-col items-center gap-2 px-1.5 py-3 text-center text-[12px] text-white/80">
+          <li className="flex flex-col items-center gap-2 px-1.5 py-3 text-center text-[12px] text-content/80">
             <span className="max-w-full break-words">{getEmptyMessage()}</span>
             {!pickStep && (
               <button
                 onClick={createBuildOrder}
-                className="rounded-md bg-amber-300/15 px-2 py-1 font-semibold text-white ring-1 ring-amber-300/40 hover:bg-amber-300/25"
+                className="rounded-md bg-accent/15 px-2 py-1 font-semibold text-content ring-1 ring-accent/40 hover:bg-accent/25"
               >
                 {hasDraft ? "Continue draft" : "+ New build order"}
               </button>

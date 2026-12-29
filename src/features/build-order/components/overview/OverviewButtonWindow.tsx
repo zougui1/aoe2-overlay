@@ -23,7 +23,7 @@ export function OverviewButtonWindow({ label, channel, hoverChannel }: Props) {
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       aria-label={label}
-      className="fixed inset-0 rounded bg-white/1 hover:bg-white/20"
+      className="fixed inset-0 rounded bg-content/1 hover:bg-content/20"
     />
   );
 }

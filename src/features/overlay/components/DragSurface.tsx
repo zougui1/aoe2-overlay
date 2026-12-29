@@ -70,7 +70,7 @@ export function DragSurface({ overlay }: Props) {
       }}
       className="absolute -inset-2 z-10 cursor-move touch-none p-2"
     >
-      <div className="size-full rounded-lg ring-2 ring-amber-300 ring-inset" />
+      <div className="size-full rounded-lg ring-2 ring-accent ring-inset" />
     </div>
   );
 }

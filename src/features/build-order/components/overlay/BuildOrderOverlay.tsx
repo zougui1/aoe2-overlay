@@ -40,33 +40,33 @@ export function BuildOrderOverlay({
 
       <section
         ref={stepsRef}
-        className="text-outline w-90 rounded-lg bg-linear-to-b from-black/50 to-black/30 px-2.5 pt-1.5 pb-2 ring-1 ring-white/10"
+        className="text-outline w-90 rounded-lg panel-background-fade px-2.5 pt-1.5 pb-2 ring-1 ring-content/10"
       >
         <header className="flex items-center gap-1.5 text-[11px] leading-5">
           <img
             src={getStageIcon(step.stage)}
             className={`icon size-4 ${stage.researching ? "animate-pulse" : ""}`}
           />
-          <span className="font-bold tracking-wider text-amber-300 uppercase">
+          <span className="font-bold tracking-wider text-accent uppercase">
             {stage.label}
           </span>
-          <span className="truncate text-white/90">· {title}</span>
+          <span className="truncate text-content/90">· {title}</span>
           {/* Only the look of it, OverviewButtonWindow goes on top for the clicks. */}
           <span
             ref={buttonRef}
-            className={`ml-auto shrink-0 rounded px-1.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ${overviewPinned ? "bg-amber-300/25 text-amber-200 ring-amber-300/50" : "bg-white/10 text-white/90 ring-white/20"}`}
+            className={`ml-auto shrink-0 rounded px-1.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ${overviewPinned ? "bg-accent/25 text-accent-soft ring-accent/50" : "bg-content/10 text-content/90 ring-content/20"}`}
           >
             Overview
           </span>
-          <span className="shrink-0 font-semibold text-white tabular-nums">
+          <span className="shrink-0 font-semibold text-content tabular-nums">
             {stepIndex + 1}
-            <span className="text-white/70">/{steps.length}</span>
+            <span className="text-content/70">/{steps.length}</span>
           </span>
         </header>
 
-        <div className="mt-0.5 h-0.5 overflow-hidden rounded-full bg-white/15">
+        <div className="mt-0.5 h-0.5 overflow-hidden rounded-full bg-content/15">
           <div
-            className="h-full bg-amber-400 transition-[width] duration-300 ease-out"
+            className="h-full bg-accent-strong transition-[width] duration-300 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -90,22 +90,22 @@ function CurrentStep({ step }: { step: Step }) {
       <div className="relative shrink-0">
         <img src={icon} className="icon size-9 object-contain" />
         {typeof step.vils === "number" && (
-          <span className="absolute -right-1 -bottom-1 rounded bg-amber-400 px-1 text-[10px] leading-3.5 font-bold text-black text-shadow-none">
+          <span className="absolute -right-1 -bottom-1 rounded bg-accent-strong px-1 text-[10px] leading-3.5 font-bold text-on-accent text-shadow-none">
             +{step.vils}
           </span>
         )}
       </div>
 
-      <p className="min-w-0 flex-1 text-[15px] leading-tight font-semibold text-white">
+      <p className="min-w-0 flex-1 text-[15px] leading-tight font-semibold text-content">
         {step.note}
       </p>
 
       {step.vilPop !== undefined && (
         <div className="shrink-0 text-center leading-none">
-          <div className="text-lg font-bold text-amber-200 tabular-nums">
+          <div className="text-lg font-bold text-accent-soft tabular-nums">
             {step.vilPop}
           </div>
-          <div className="text-[9px] font-semibold tracking-wider text-white/80 uppercase">
+          <div className="text-[9px] font-semibold tracking-wider text-content/80 uppercase">
             pop
           </div>
         </div>
@@ -129,7 +129,7 @@ function ResourceTotals({ step }: { step: Step }) {
         return (
           <span
             key={resource}
-            className={`flex items-center gap-1 text-[13px] font-bold tabular-nums ${changed ? "text-amber-200" : "text-white/80"}`}
+            className={`flex items-center gap-1 text-[13px] font-bold tabular-nums ${changed ? "text-accent-soft" : "text-content/80"}`}
           >
             <img src={resourceIcons[resource]} className="icon size-3.5" />
             {step.totals[resource]}
@@ -144,10 +144,10 @@ function NextStep({ step }: { step: Step | undefined }) {
   const keybindings = useKeybindings();
 
   return (
-    <div className="mt-1.5 flex items-center gap-1.5 border-t border-white/10 pt-1 text-xs text-white/95">
+    <div className="mt-1.5 flex items-center gap-1.5 border-t border-content/10 pt-1 text-xs text-content/95">
       {step ? (
         <>
-          <span className="text-[10px] font-bold tracking-wider text-white/75 uppercase">
+          <span className="text-[10px] font-bold tracking-wider text-content/75 uppercase">
             Next
           </span>
           {step.taskIcon && (

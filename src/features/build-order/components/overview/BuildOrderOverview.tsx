@@ -30,16 +30,16 @@ export function BuildOrderOverview({
   const width = columns * COLUMN_WIDTHS[columns] + (columns - 1) * COLUMN_GAP;
 
   return (
-    <section className="text-outline rounded-lg bg-black/80 px-2.5 pt-1.5 pb-2 ring-1 ring-white/10">
+    <section className="text-outline rounded-lg panel-background px-2.5 pt-1.5 pb-2 ring-1 ring-content/10">
       <header
-        className="flex items-center gap-2 border-b border-white/10 pb-1 text-[11px] leading-5"
+        className="flex items-center gap-2 border-b border-content/10 pb-1 text-[11px] leading-5"
         style={{ width }}
       >
-        <h1 className="truncate font-semibold text-white">{title}</h1>
+        <h1 className="truncate font-semibold text-content">{title}</h1>
         {/* Only the look of it, OverviewButtonWindow goes on top for the clicks. */}
         <span
           ref={closeRef}
-          className={`ml-auto shrink-0 rounded p-1 text-white/80 ${closable ? "" : "invisible"}`}
+          className={`ml-auto shrink-0 rounded p-1 text-content/80 ${closable ? "" : "invisible"}`}
         >
           <CloseIcon className="icon size-3.5" strokeWidth={2.5} />
         </span>
@@ -71,7 +71,7 @@ type StageHeadingProps = {
 
 function StageHeading({ stage, showPopIcon }: StageHeadingProps) {
   return (
-    <h2 className="flex break-inside-avoid break-after-avoid items-center gap-1.5 pt-1 pb-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+    <h2 className="flex break-inside-avoid break-after-avoid items-center gap-1.5 pt-1 pb-0.5 text-[10px] font-bold tracking-wider text-accent uppercase">
       <img src={getStageIcon(stage)} className="icon size-3.5" />
       {stages[stage].label}
       {showPopIcon && (
@@ -98,27 +98,27 @@ function StepRow({ step, current, done }: StepRowProps) {
 
   return (
     <div
-      className={`break-inside-avoid rounded px-1 py-0.5 text-xs leading-4 ${current ? "bg-amber-300/25 ring-1 ring-amber-300/60 ring-inset" : ""} ${done ? "opacity-55" : ""}`}
+      className={`break-inside-avoid rounded px-1 py-0.5 text-xs leading-4 ${current ? "bg-accent/25 ring-1 ring-accent/60 ring-inset" : ""} ${done ? "opacity-55" : ""}`}
     >
       <div className="flex items-start gap-1.5">
         <img src={icon} className="icon size-4 shrink-0 object-contain" />
-        <span className="w-5 shrink-0 font-bold text-amber-300 tabular-nums">
+        <span className="w-5 shrink-0 font-bold text-accent tabular-nums">
           {typeof step.vils === "number" && `+${step.vils}`}
         </span>
-        <span className="min-w-0 flex-1 text-white">{step.note}</span>
+        <span className="min-w-0 flex-1 text-content">{step.note}</span>
 
         {/* Only what changes, every total on every row would be hard to read. */}
         {step.changed.map((resource) => (
           <span
             key={resource}
-            className="flex shrink-0 items-center gap-0.5 font-semibold text-white/90 tabular-nums"
+            className="flex shrink-0 items-center gap-0.5 font-semibold text-content/90 tabular-nums"
           >
             <img src={resourceIcons[resource]} className="icon size-3" />
             {step.totals[resource]}
           </span>
         ))}
 
-        <span className="w-5 shrink-0 text-right font-bold text-amber-200 tabular-nums">
+        <span className="w-5 shrink-0 text-right font-bold text-accent-soft tabular-nums">
           {step.vilPop}
         </span>
       </div>
@@ -132,7 +132,7 @@ function StepRow({ step, current, done }: StepRowProps) {
 
 function TaskRow({ task }: { task: Task }) {
   return (
-    <div className="ml-5.5 flex items-start gap-1.5 text-[11px] leading-4 text-white/75">
+    <div className="ml-5.5 flex items-start gap-1.5 text-[11px] leading-4 text-content/75">
       {task.taskIcon ? (
         <img
           src={taskIcons[task.taskIcon]}

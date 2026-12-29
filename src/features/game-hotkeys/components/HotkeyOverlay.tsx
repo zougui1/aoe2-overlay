@@ -42,23 +42,23 @@ export function HotkeyOverlay() {
       <div className="relative">
         <section
           ref={ref}
-          className="text-outline overflow-hidden rounded-lg bg-black/60 ring-1 ring-white/10"
+          className="text-outline overflow-hidden rounded-lg panel-background ring-1 ring-content/10"
         >
           {/* The settings button is in another window, see HotkeySettingsButton. */}
           <header className="px-2.5 pt-2 pb-1">
-            <h1 className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <h1 className="text-[11px] font-bold tracking-wider text-accent uppercase">
               Hotkeys
             </h1>
           </header>
 
           {gameHotkeys && !gameHotkeys.readAt && (
-            <p className="px-2.5 py-1.5 text-[13px] text-amber-200">
+            <p className="px-2.5 py-1.5 text-[13px] text-accent-soft">
               Load your hotkey file in the settings to see the keys
             </p>
           )}
 
           {gameHotkeys?.selected.length === 0 && (
-            <p className="px-2.5 py-1.5 text-[13px] text-white/75">
+            <p className="px-2.5 py-1.5 text-[13px] text-content/75">
               Pick the hotkeys to show here in the settings
             </p>
           )}
@@ -67,7 +67,7 @@ export function HotkeyOverlay() {
             {gameHotkeys?.selected.map((id) => (
               <li
                 key={id}
-                className="flex items-center justify-between gap-3 px-2.5 py-1.5 text-[15px] leading-tight text-white even:bg-white/5"
+                className="flex items-center justify-between gap-3 px-2.5 py-1.5 text-[15px] leading-tight text-content even:bg-content/5"
               >
                 <span className="truncate">{getHotkeyName(id)}</span>
                 {gameHotkeys.readAt && (
@@ -84,7 +84,7 @@ export function HotkeyOverlay() {
             ))}
           </ul>
 
-          <footer className="flex justify-center border-t border-white/10 px-2.5 py-1.5 text-[10px] text-white/75">
+          <footer className="flex justify-center border-t border-content/10 px-2.5 py-1.5 text-[10px] text-content/75">
             <span>
               <AcceleratorKeys accelerator={keybindings.toggleHidden} /> hide
             </span>

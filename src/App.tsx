@@ -1,3 +1,4 @@
+import { ThemedPanel } from "./features/appearance/components/ThemedPanel";
 import { BuildOrderWindow } from "./features/build-order/components/overlay/BuildOrderWindow";
 import { OverviewButtonWindow } from "./features/build-order/components/overview/OverviewButtonWindow";
 import { OverviewWindow } from "./features/build-order/components/overview/OverviewWindow";
@@ -15,16 +16,20 @@ export function App() {
 
     case "#build-order":
       return (
-        <SettingsCover>
-          <BuildOrderWindow />
-        </SettingsCover>
+        <ThemedPanel panel="buildOrder">
+          <SettingsCover>
+            <BuildOrderWindow />
+          </SettingsCover>
+        </ThemedPanel>
       );
 
     case "#overview":
       return (
-        <SettingsCover>
-          <OverviewWindow />
-        </SettingsCover>
+        <ThemedPanel panel="overview">
+          <SettingsCover>
+            <OverviewWindow />
+          </SettingsCover>
+        </ThemedPanel>
       );
 
     case "#overview-button":
@@ -43,19 +48,27 @@ export function App() {
 
     case "#hotkeys":
       return (
-        <SettingsCover>
-          <HotkeyOverlay />
-        </SettingsCover>
+        <ThemedPanel panel="hotkeys">
+          <SettingsCover>
+            <HotkeyOverlay />
+          </SettingsCover>
+        </ThemedPanel>
       );
 
     case "#hotkeys-settings":
       return (
-        <SettingsCover>
-          <HotkeySettingsButton />
-        </SettingsCover>
+        <ThemedPanel panel="hotkeys">
+          <SettingsCover>
+            <HotkeySettingsButton />
+          </SettingsCover>
+        </ThemedPanel>
       );
 
     default:
-      return <PickerWindow />;
+      return (
+        <ThemedPanel panel="picker">
+          <PickerWindow />
+        </ThemedPanel>
+      );
   }
 }

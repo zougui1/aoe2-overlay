@@ -11,7 +11,7 @@ export function SettingsButton({ overlay }: Props) {
       onClick={() => window.ipcRenderer.send("toggle-settings", overlay)}
       aria-label="Settings"
       title="Settings"
-      className="rounded p-0.5 text-white/80 hover:bg-white/10 hover:text-white"
+      className="rounded p-0.5 text-content/80 hover:bg-content/10 hover:text-content"
     >
       <svg
         viewBox="0 0 24 24"

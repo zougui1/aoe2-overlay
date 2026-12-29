@@ -10,10 +10,10 @@ type Props = {
 
 function getBackground(active: boolean, highlighted: boolean): string {
   if (highlighted) {
-    return "bg-amber-300/15";
+    return "bg-accent/15";
   }
 
-  return active ? "bg-amber-300/10" : "";
+  return active ? "bg-accent/10" : "";
 }
 
 export function PickerRow({
@@ -28,7 +28,7 @@ export function PickerRow({
       <button
         onClick={onSelect}
         onMouseMove={onHighlight}
-        className={`flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition ${getBackground(active, highlighted)} ${active ? "ring-1 ring-amber-300/40" : ""}`}
+        className={`flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition ${getBackground(active, highlighted)} ${active ? "ring-1 ring-accent/40" : ""}`}
       >
         {children}
       </button>

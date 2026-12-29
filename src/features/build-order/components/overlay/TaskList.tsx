@@ -19,7 +19,7 @@ export function TaskList({ tasks, taskStarts }: Props) {
   const now = useNow(hasTimer);
 
   return (
-    <ol className="text-outline flex w-60 flex-col gap-1 rounded-lg bg-linear-to-b from-black/50 to-black/30 px-2 py-1.5 ring-1 ring-white/10">
+    <ol className="text-outline flex w-60 flex-col gap-1 rounded-lg panel-background-fade px-2 py-1.5 ring-1 ring-content/10">
       {tasks.map((task, index) => (
         <TaskItem
           key={task.id}
@@ -54,7 +54,7 @@ function TaskItem({ task, elapsed, accelerator }: TaskItemProps) {
 
   return (
     <li
-      className={`-mx-1 animate-[step-in_200ms_ease-out] rounded px-1 text-[13px] leading-tight text-white transition-colors ${overdue ? "bg-red-600/50 py-0.5 ring-1 ring-red-400" : ""}`}
+      className={`-mx-1 animate-[step-in_200ms_ease-out] rounded px-1 text-[13px] leading-tight text-content transition-colors ${overdue ? "text-outline bg-red-600/50 py-0.5 ring-1 ring-red-400 [--color-content:#fff] [--color-surface:#000]" : ""}`}
     >
       <div className="flex items-center gap-1.5">
         {accelerator !== undefined ? (
@@ -90,13 +90,13 @@ function TaskItem({ task, elapsed, accelerator }: TaskItemProps) {
 function TaskTimer({ total, remaining }: { total: number; remaining: number }) {
   return (
     <div className="mt-0.5 ml-5.5 flex items-center gap-1.5">
-      <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/15">
+      <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-content/15">
         <div
-          className="h-full bg-amber-400"
+          className="h-full bg-accent-strong"
           style={{ width: `${(remaining / total) * 100}%` }}
         />
       </div>
-      <span className="text-[10px] font-semibold text-white/80 tabular-nums">
+      <span className="text-[10px] font-semibold text-content/80 tabular-nums">
         {Math.ceil(remaining / 1000)}s
       </span>
     </div>

@@ -1,6 +1,10 @@
 import type { Point, Rectangle, Size } from "electron";
 import type { NewBuildOrderRequest } from "@/features/build-order/lib/prefill";
 import {
+  Appearance,
+  defaultAppearance,
+} from "./features/appearance/appearance";
+import {
   defaultKeybindings,
   Keybindings,
 } from "./features/keybindings/keybindings";
@@ -30,6 +34,8 @@ type State = {
   hidden: boolean;
   repositioning: boolean;
   drag: Drag | null;
+
+  appearance: Appearance;
 
   keybindings: Keybindings;
   keybindingsSuspended: boolean;
@@ -66,6 +72,8 @@ export const state: State = {
   hidden: false,
   repositioning: false,
   drag: null,
+
+  appearance: defaultAppearance,
 
   keybindings: defaultKeybindings,
   keybindingsSuspended: false,

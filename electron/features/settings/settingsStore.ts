@@ -1,6 +1,7 @@
 import { app } from "electron";
 import fs from "node:fs";
 import path from "node:path";
+import { Appearance, parseAppearance } from "../appearance/appearance";
 import type { HotkeySettings } from "../game-hotkeys/types";
 import {
   defaultKeybindings,
@@ -18,6 +19,7 @@ type Settings = {
   overlays: Overlays;
   overlayPositions: OverlayPositions;
   overview: { columns: OverviewColumns };
+  appearance: Appearance;
   keybindings: Keybindings;
   gameHotkeys: HotkeySettings;
 };
@@ -120,6 +122,14 @@ export function loadOverviewColumns(): OverviewColumns {
 
 export function saveOverviewColumns(columns: OverviewColumns) {
   saveSettings({ overview: { columns } });
+}
+
+export function loadAppearance(): Appearance {
+  return parseAppearance(readSettings().appearance);
+}
+
+export function saveAppearance(appearance: Appearance) {
+  saveSettings({ appearance });
 }
 
 export function loadKeybindings(): Keybindings {

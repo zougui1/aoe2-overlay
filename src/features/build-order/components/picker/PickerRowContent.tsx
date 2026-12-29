@@ -15,11 +15,11 @@ export function BuildOrderRowContent({
   return (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[13px] font-semibold text-white">
+        <span className="truncate text-[13px] font-semibold text-content">
           {title}
         </span>
         {tags.length > 0 && (
-          <span className="truncate text-[10px] text-amber-200/80">
+          <span className="truncate text-[10px] text-accent-soft/80">
             {tags.map(getShortTagLabel).join(" · ")}
           </span>
         )}
@@ -29,7 +29,7 @@ export function BuildOrderRowContent({
           <img key={stage} src={getStageIcon(stage)} className="icon size-4" />
         ))}
       </span>
-      <span className="w-12 shrink-0 text-right text-[11px] text-white/75 tabular-nums">
+      <span className="w-12 shrink-0 text-right text-[11px] text-content/75 tabular-nums">
         {getSteps(buildOrder).length} steps
       </span>
     </>
@@ -52,7 +52,7 @@ export function OptionRowContent({
         <img src={option.icon} className="icon size-5 shrink-0" />
       )}
       {!option.icon && reserveIcon && <span className="size-5 shrink-0" />}
-      <span className="truncate text-[13px] font-semibold text-white">
+      <span className="truncate text-[13px] font-semibold text-content">
         {option.label}
       </span>
     </>

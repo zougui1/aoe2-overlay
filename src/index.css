@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Colors of the overlays, overridden by the theme. See getThemeStyle. */
+@theme {
+  --color-accent-soft: var(--color-amber-200);
+  --color-accent: #ffd230;
+  --color-accent-strong: var(--color-amber-400);
+  --color-on-accent: #000;
+  --color-surface: #000;
+  --color-content: #fff;
+}
+
 @layer base {
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -70,8 +80,22 @@ body {
 /* Keeps the text readable over any part of the game. */
 @utility text-outline {
   text-shadow:
-    0 0 2px rgb(0 0 0 / 0.9),
-    0 1px 3px rgb(0 0 0 / 0.8);
+    0 0 2px --alpha(var(--color-surface) / 90%),
+    0 1px 3px --alpha(var(--color-surface) / 80%);
+}
+
+/* Never fully transparent, some platforms let the clicks through when it is. */
+@utility panel-background {
+  background-color: --alpha(
+    var(--color-surface) / max(1%, var(--panel-opacity))
+  );
+}
+
+@utility panel-background-fade {
+  background-image: linear-gradient(
+    --alpha(var(--color-surface) / max(1%, var(--panel-opacity))),
+    --alpha(var(--color-surface) / max(1%, var(--panel-opacity) * 0.6))
+  );
 }
 
 .icon {
@@ -80,5 +104,5 @@ body {
 
 .scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+  scrollbar-color: --alpha(var(--color-content) / 30%) transparent;
 }

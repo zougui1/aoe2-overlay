@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AppearanceSettings } from "@/features/appearance/components/AppearanceSettings";
 import { BuildOrderSettings } from "@/features/build-order/components/settings/BuildOrderSettings";
 import type { NewBuildOrderRequest } from "@/features/build-order/lib/prefill";
 import { GameHotkeySettings } from "@/features/game-hotkeys/components/GameHotkeySettings";
@@ -9,6 +10,7 @@ import { OverlaysOffDialog } from "./OverlaysOffDialog";
 
 const sections = [
   "General",
+  "Appearance",
   "Build orders",
   "Game hotkeys",
   "Keybindings",
@@ -79,6 +81,9 @@ export function SettingsDialog() {
     switch (activeSection) {
       case "General":
         return <GeneralSettings />;
+
+      case "Appearance":
+        return <AppearanceSettings />;
 
       case "Build orders":
         return (

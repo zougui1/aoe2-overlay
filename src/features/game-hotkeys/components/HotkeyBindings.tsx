@@ -10,7 +10,7 @@ type Props = {
 
 export function HotkeyBindings({ bindings }: Props) {
   if (!bindings?.length) {
-    return <span className="shrink-0 text-xs text-white/50">Not set</span>;
+    return <span className="shrink-0 text-xs text-content/50">Not set</span>;
   }
 
   return (
@@ -18,7 +18,7 @@ export function HotkeyBindings({ bindings }: Props) {
       {bindings.map((binding, index) => (
         <Fragment key={index}>
           {index > 0 && (
-            <span className="px-0.5 text-[10px] text-white/60">or</span>
+            <span className="px-0.5 text-[10px] text-content/60">or</span>
           )}
           {getBindingLabels(binding).map((label) => (
             <Kbd key={label}>{label}</Kbd>

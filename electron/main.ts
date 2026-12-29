@@ -1,4 +1,5 @@
 import { app, BrowserWindow, screen } from "electron";
+import { registerAppearanceIpc } from "./features/appearance/ipc";
 import { registerBuildOrderIpc } from "./features/build-order/ipc";
 import { createBuildOrderWindow } from "./features/build-order/buildOrderWindow";
 import {
@@ -24,6 +25,7 @@ import { applyPositions, getOverlayRect } from "./features/overlay/placement";
 import { applySettingsCover } from "./features/overlay/settingsCover";
 import { registerSettingsIpc } from "./features/settings/ipc";
 import {
+  loadAppearance,
   loadKeybindings,
   loadOverlayPositions,
   loadOverlays,
@@ -41,6 +43,7 @@ function resetState() {
   state.overlays = loadOverlays();
   state.overlayPositions = loadOverlayPositions();
   state.overviewColumns = loadOverviewColumns();
+  state.appearance = loadAppearance();
   state.keybindings = loadKeybindings();
 }
 
@@ -89,6 +92,7 @@ function createWindows() {
   applyOverlays();
 }
 
+registerAppearanceIpc();
 registerBuildOrderIpc();
 registerGameHotkeyIpc();
 registerKeybindingIpc();
