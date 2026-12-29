@@ -19,8 +19,14 @@ function setButtonEnabled(window: BrowserWindow | null, enabled: boolean) {
 /** Decides which windows take the clicks, the others let them through to the game. */
 export function applyInteractivity() {
   const { overlays, hidden, repositioning, pickerClickThrough } = state;
-  const { picker, buildOrder, overviewButton, overviewClose, hotkeys } =
-    windows;
+  const {
+    picker,
+    buildOrder,
+    overview,
+    overviewButton,
+    overviewClose,
+    hotkeys,
+  } = windows;
 
   if (isOpen(picker)) {
     picker.setIgnoreMouseEvents(pickerClickThrough);
@@ -28,11 +34,12 @@ export function applyInteractivity() {
 
   hotkeys?.setButtonEnabled(overlays.hotkeys && !hidden && !repositioning);
 
+  const overviewPinned = state.overviewMode === "pinned";
   const overviewClickable =
     state.buildOrderRects !== null && !hidden && !repositioning;
 
   setButtonEnabled(overviewButton, overviewClickable);
-  setButtonEnabled(overviewClose, overviewClickable && state.overviewOpen);
+  setButtonEnabled(overviewClose, overviewClickable && overviewPinned);
 
   // The overlays only take clicks to be dragged.
   if (isOpen(buildOrder)) {
@@ -41,6 +48,13 @@ export function applyInteractivity() {
       repositioning && overlays.buildOrders && pickerClickThrough;
 
     buildOrder.setIgnoreMouseEvents(!draggable);
+  }
+
+  if (isOpen(overview)) {
+    const draggable =
+      repositioning && overviewPinned && state.buildOrderRects !== null;
+
+    overview.setIgnoreMouseEvents(!draggable);
   }
 
   if (hotkeys && isOpen(hotkeys.win)) {

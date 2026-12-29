@@ -1,7 +1,7 @@
 import type { Size } from "electron";
 import { state } from "../../state";
 import { broadcast } from "../../windows";
-import { setOverviewOpen } from "../build-order/overview";
+import { setOverviewHovered } from "../build-order/overview";
 import { applyPickerLevel } from "../build-order/pickerWindow";
 import { applyKeybindings } from "../keybindings/shortcuts";
 import { endDrag } from "./drag";
@@ -15,7 +15,7 @@ export function setRepositioning(repositioning: boolean) {
   }
 
   endDrag();
-  setOverviewOpen(false);
+  setOverviewHovered(false);
   state.repositioning = repositioning;
   state.buildOrderContent = null;
 

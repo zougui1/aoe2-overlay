@@ -2,7 +2,6 @@ import { getAccelerator } from "@/features/keybindings/lib/accelerators";
 import { globalShortcut, Input } from "electron";
 import { state } from "../../state";
 import { broadcast, windows } from "../../windows";
-import { applyOverviewKey } from "../build-order/overview";
 import { setHidden } from "../overlay/interactivity";
 import { saveKeybindings } from "../settings/settingsStore";
 import {
@@ -181,7 +180,6 @@ export function setKeybinding(
 export function setKeybindingsSuspended(suspended: boolean) {
   state.keybindingsSuspended = suspended;
   applyKeybindings();
-  applyOverviewKey();
 }
 
 export function setTaskCount(count: number) {

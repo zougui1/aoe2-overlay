@@ -1,6 +1,6 @@
+import type { OverviewColumns } from "@main/features/overlay/types";
 import { Fragment, Ref } from "react";
 import { CloseIcon } from "@/shared/components/CloseIcon";
-import { Kbd } from "@/shared/components/Kbd";
 import { Stage, stages } from "../../data/stages";
 import { getStageIcon, resourceIcons, taskIcons } from "../../lib/icons";
 import type { Step, Task } from "../../types";
@@ -9,29 +9,25 @@ type Props = {
   title: string;
   steps: Step[];
   stepIndex: number;
+  columns: OverviewColumns;
+  /** The preview shown on hover can't be closed. */
+  closable: boolean;
   closeRef: Ref<HTMLSpanElement>;
 };
 
-const COLUMN_WIDTH = 300;
+/** Width of each column, by number of columns. */
+const COLUMN_WIDTHS: Record<OverviewColumns, number> = { 1: 375, 2: 300 };
 const COLUMN_GAP = 16;
-const ROWS_PER_COLUMN = 14;
-const MAX_COLUMNS = 4;
-
-function getColumnCount(steps: Step[]): number {
-  const taskCount = steps.reduce((count, { tasks }) => count + tasks.length, 0);
-  const columns = Math.ceil((steps.length + taskCount) / ROWS_PER_COLUMN);
-
-  return Math.max(1, Math.min(MAX_COLUMNS, columns));
-}
 
 export function BuildOrderOverview({
   title,
   steps,
   stepIndex,
+  columns,
+  closable,
   closeRef,
 }: Props) {
-  const columns = getColumnCount(steps);
-  const width = columns * COLUMN_WIDTH + (columns - 1) * COLUMN_GAP;
+  const width = columns * COLUMN_WIDTHS[columns] + (columns - 1) * COLUMN_GAP;
 
   return (
     <section className="text-outline rounded-lg bg-black/80 px-2.5 pt-1.5 pb-2 ring-1 ring-white/10">
@@ -40,11 +36,11 @@ export function BuildOrderOverview({
         style={{ width }}
       >
         <h1 className="truncate font-semibold text-white">{title}</h1>
-        <span className="ml-auto flex shrink-0 items-center gap-1 text-white/75">
-          <Kbd>Esc</Kbd> to close
-        </span>
         {/* Only the look of it, OverviewButtonWindow goes on top for the clicks. */}
-        <span ref={closeRef} className="shrink-0 rounded p-1 text-white/80">
+        <span
+          ref={closeRef}
+          className={`ml-auto shrink-0 rounded p-1 text-white/80 ${closable ? "" : "invisible"}`}
+        >
           <CloseIcon className="icon size-3.5" strokeWidth={2.5} />
         </span>
       </header>
@@ -53,7 +49,7 @@ export function BuildOrderOverview({
         {steps.map((step, index) => (
           <Fragment key={index}>
             {step.stage !== steps[index - 1]?.stage && (
-              <StageHeading stage={step.stage} />
+              <StageHeading stage={step.stage} showPopIcon={index === 0} />
             )}
             <StepRow
               step={step}
@@ -67,11 +63,24 @@ export function BuildOrderOverview({
   );
 }
 
-function StageHeading({ stage }: { stage: Stage }) {
+type StageHeadingProps = {
+  stage: Stage;
+  /** Tells what the numbers on the right of the steps are. */
+  showPopIcon: boolean;
+};
+
+function StageHeading({ stage, showPopIcon }: StageHeadingProps) {
   return (
     <h2 className="flex break-inside-avoid break-after-avoid items-center gap-1.5 pt-1 pb-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
       <img src={getStageIcon(stage)} className="icon size-3.5" />
       {stages[stage].label}
+      {showPopIcon && (
+        <img
+          src={taskIcons.VILLAGER}
+          alt="Villager population"
+          className="icon mr-1 ml-auto size-4 object-contain"
+        />
+      )}
     </h2>
   );
 }

@@ -3,7 +3,11 @@ import type { Prefill } from "@/features/build-order/lib/prefill";
 import type { BuildOrder } from "@/features/build-order/types";
 import { state } from "../../state";
 import { broadcast, windows } from "../../windows";
-import type { BuildOrderRects, OverviewLayout } from "../overlay/types";
+import type {
+  BuildOrderRects,
+  OverviewColumns,
+  OverviewLayout,
+} from "../overlay/types";
 import { openSettings } from "../settings/settingsWindow";
 import {
   addBuildOrder,
@@ -12,9 +16,12 @@ import {
   updateBuildOrder,
 } from "./buildOrderStore";
 import {
+  closeOverview,
   setBuildOrderRects,
+  setOverviewColumns,
+  setOverviewHovered,
   setOverviewLayout,
-  setOverviewOpen,
+  toggleOverviewPinned,
 } from "./overview";
 import { setPickerClickThrough } from "./pickerWindow";
 
@@ -116,8 +123,10 @@ export function registerBuildOrderIpc() {
     windows.buildOrder?.webContents.send("build-order-view-changed", view);
     windows.overview?.webContents.send("build-order-view-changed", view);
 
+    // The button is gone, so it won't tell when it stops being hovered. A pinned
+    // overview comes back along with the build order.
     if (view === null) {
-      setOverviewOpen(false);
+      setOverviewHovered(false);
     }
   });
 
@@ -128,14 +137,17 @@ export function registerBuildOrderIpc() {
     },
   );
 
-  ipcMain.handle("get-overview-open", () => state.overviewOpen);
+  ipcMain.handle("get-overview-mode", () => state.overviewMode);
+  ipcMain.handle("get-overview-columns", () => state.overviewColumns);
+  ipcMain.on("toggle-overview", toggleOverviewPinned);
+  ipcMain.on("close-overview", closeOverview);
 
-  ipcMain.on("toggle-overview", () => {
-    setOverviewOpen(!state.overviewOpen);
+  ipcMain.on("set-overview-hovered", (_event, hovered: boolean) => {
+    setOverviewHovered(hovered);
   });
 
-  ipcMain.on("close-overview", () => {
-    setOverviewOpen(false);
+  ipcMain.on("set-overview-columns", (_event, columns: OverviewColumns) => {
+    setOverviewColumns(columns);
   });
 
   ipcMain.on("set-overview-layout", (_event, layout: OverviewLayout) => {

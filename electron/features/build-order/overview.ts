@@ -1,19 +1,23 @@
-import { globalShortcut, Rectangle } from "electron";
+import type { Rectangle } from "electron";
 import { state } from "../../state";
 import { broadcast, isOpen, windows } from "../../windows";
-import { listenTo, stopListeningTo } from "../keybindings/keyListener";
 import { applyInteractivity } from "../overlay/interactivity";
 import {
   getBuildOrderWindow,
   getHotkeysRect,
   getOverviewBounds,
+  getPinnedOverviewBounds,
   intersects,
 } from "../overlay/overlayPositions";
 import { createOverlayWindow } from "../overlay/overlayWindow";
 import { sendSettingsCover } from "../overlay/settingsCover";
-import type { BuildOrderRects, OverviewLayout } from "../overlay/types";
-
-const CLOSE_KEY = "Escape";
+import type {
+  BuildOrderRects,
+  OverviewColumns,
+  OverviewLayout,
+  OverviewMode,
+} from "../overlay/types";
+import { saveOverviewColumns } from "../settings/settingsStore";
 
 /** Used until the renderers have measured their content. */
 const INITIAL_BOUNDS: Rectangle = { x: 0, y: 0, width: 64, height: 24 };
@@ -46,7 +50,7 @@ export function createOverviewWindows() {
 }
 
 export function closeOverviewWindows() {
-  setOverviewOpen(false);
+  closeOverview();
 
   for (const window of [
     windows.overviewClose,
@@ -87,38 +91,67 @@ function placeButton() {
   applyInteractivity();
 }
 
-function placeOverview() {
-  const { buildOrderRects, overviewLayout, buildOrderLayout } = state;
-  const { overview } = windows;
+/** Null until everything has been measured. */
+function getBounds(): Rectangle | null {
+  const { buildOrderRects, overviewLayout, overlayPositions } = state;
 
-  if (!buildOrderRects || !overviewLayout || !isOpen(overview)) {
-    return;
+  if (!buildOrderRects || !overviewLayout) {
+    return null;
   }
 
-  const bounds = getOverviewBounds(
+  const pinnedBounds =
+    state.overviewMode === "pinned" && overlayPositions.overview
+      ? getPinnedOverviewBounds(overlayPositions.overview, overviewLayout.size)
+      : null;
+
+  if (pinnedBounds) {
+    return pinnedBounds;
+  }
+
+  return getOverviewBounds(
     overviewLayout.size,
     toScreen(buildOrderRects.content),
-    buildOrderLayout,
+    state.buildOrderLayout,
     state.overlays.hotkeys
-      ? getHotkeysRect(state.overlayPositions.hotkeys, state.hotkeysHeight)
+      ? getHotkeysRect(overlayPositions.hotkeys, state.hotkeysHeight)
       : null,
   );
+}
+
+export function setOverviewBounds(bounds: Rectangle) {
+  const { overview, overviewClose } = windows;
+
+  if (!isOpen(overview)) {
+    return;
+  }
 
   overview.setBounds(bounds);
   sendSettingsCover(overview, bounds, state.settingsCover);
 
-  if (isOpen(windows.overviewClose)) {
-    const { closeButton } = overviewLayout;
+  if (state.overviewLayout && isOpen(overviewClose)) {
+    const { closeButton } = state.overviewLayout;
 
-    windows.overviewClose.setBounds({
+    overviewClose.setBounds({
       x: Math.round(bounds.x + closeButton.x),
       y: Math.round(bounds.y + closeButton.y),
       width: Math.ceil(closeButton.width),
       height: Math.ceil(closeButton.height),
     });
   }
+}
 
-  applyInteractivity();
+export function placeOverview() {
+  // It follows the cursor until it's dropped.
+  if (state.drag?.overlay === "overview") {
+    return;
+  }
+
+  const bounds = getBounds();
+
+  if (bounds) {
+    setOverviewBounds(bounds);
+    applyInteractivity();
+  }
 }
 
 export function applyOverviewPosition() {
@@ -130,7 +163,7 @@ export function setBuildOrderRects(rects: BuildOrderRects | null) {
   state.buildOrderRects = rects;
   placeButton();
 
-  if (!rects || !state.overviewOpen || !isOpen(windows.overview)) {
+  if (!rects || state.overviewMode === "closed" || !isOpen(windows.overview)) {
     return;
   }
 
@@ -146,48 +179,53 @@ export function setOverviewLayout(layout: OverviewLayout) {
   placeOverview();
 }
 
-export function setOverviewOpen(open: boolean) {
-  if (open === state.overviewOpen) {
+function setOverviewMode(mode: OverviewMode) {
+  if (mode === state.overviewMode) {
     return;
   }
 
-  if (open && (!state.buildOrderRects || state.repositioning)) {
-    return;
-  }
+  state.overviewMode = mode;
 
-  if (open) {
+  // The pinned overview may have its own position.
+  if (mode !== "closed") {
     placeOverview();
   }
 
-  state.overviewOpen = open;
-  applyOverviewKey();
   applyInteractivity();
-  broadcast("overview-open-changed", open);
+  broadcast("overview-mode-changed", mode);
 }
 
-/**
- * Unlike the other keys, this one is kept from the game while the overview is
- * open, where it would open the menu.
- */
-export function applyOverviewKey() {
-  const active = state.overviewOpen && !state.keybindingsSuspended;
+export function closeOverview() {
+  setOverviewMode("closed");
+}
 
-  if (!active) {
-    globalShortcut.unregister(CLOSE_KEY);
-    stopListeningTo(CLOSE_KEY);
+/** Does nothing while the overview is pinned. */
+export function setOverviewHovered(hovered: boolean) {
+  if (!hovered) {
+    if (state.overviewMode === "hovered") {
+      closeOverview();
+    }
+
     return;
   }
 
-  const close = () => setOverviewOpen(false);
+  const available = state.buildOrderRects !== null && !state.repositioning;
 
-  // The shortcut may be taken, or not work while the game grabs the keyboard.
-  // Closing twice does nothing, so listen to the key as well.
-  listenTo(CLOSE_KEY, close);
-
-  if (
-    !globalShortcut.isRegistered(CLOSE_KEY) &&
-    !globalShortcut.register(CLOSE_KEY, close)
-  ) {
-    console.error(`Could not register ${CLOSE_KEY} for the overview`);
+  if (available && state.overviewMode === "closed") {
+    setOverviewMode("hovered");
   }
+}
+
+export function toggleOverviewPinned() {
+  if (state.overviewMode === "pinned") {
+    closeOverview();
+  } else if (state.buildOrderRects && !state.repositioning) {
+    setOverviewMode("pinned");
+  }
+}
+
+export function setOverviewColumns(columns: OverviewColumns) {
+  state.overviewColumns = columns;
+  saveOverviewColumns(columns);
+  broadcast("overview-columns-changed", columns);
 }

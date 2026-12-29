@@ -12,7 +12,6 @@ const keyNames = new Map<number, string>([
   [0xff08, "Backspace"],
   [0xff09, "Tab"],
   [0xff0d, "Return"],
-  [0xff1b, "Escape"],
   [0xff50, "Home"],
   [0xff51, "Left"],
   [0xff52, "Up"],

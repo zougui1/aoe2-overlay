@@ -2,7 +2,7 @@ import type { BuildOrderLayout } from "@main/features/overlay/types";
 import { AcceleratorKeys } from "@/features/keybindings/components/AcceleratorKeys";
 import { useKeybindings } from "@/features/keybindings/hooks/useKeybindings";
 import { useBuildOrderRects } from "../../hooks/useBuildOrderRects";
-import { useOverviewOpen } from "../../hooks/useOverviewOpen";
+import { useOverviewMode } from "../../hooks/useOverviewMode";
 import { stages } from "../../data/stages";
 import { getStageIcon, resourceIcons, taskIcons } from "../../lib/icons";
 import { resources, Step, Task } from "../../types";
@@ -27,7 +27,7 @@ export function BuildOrderOverlay({
 }: Props) {
   const step = steps[stepIndex];
   const stage = stages[step.stage];
-  const overviewOpen = useOverviewOpen();
+  const overviewPinned = useOverviewMode() === "pinned";
   const { contentRef, stepsRef, buttonRef } = useBuildOrderRects();
   const progress = ((stepIndex + 1) / steps.length) * 100;
 
@@ -54,7 +54,7 @@ export function BuildOrderOverlay({
           {/* Only the look of it, OverviewButtonWindow goes on top for the clicks. */}
           <span
             ref={buttonRef}
-            className={`ml-auto shrink-0 rounded px-1.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ${overviewOpen ? "bg-amber-300/25 text-amber-200 ring-amber-300/50" : "bg-white/10 text-white/90 ring-white/20"}`}
+            className={`ml-auto shrink-0 rounded px-1.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ${overviewPinned ? "bg-amber-300/25 text-amber-200 ring-amber-300/50" : "bg-white/10 text-white/90 ring-white/20"}`}
           >
             Overview
           </span>

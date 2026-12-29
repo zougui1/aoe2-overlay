@@ -7,14 +7,16 @@ import {
 import type {
   BuildOrderLayout,
   BuildOrderRects,
-  OverlayKey,
+  DraggableKey,
   OverlayPositions,
   Overlays,
+  OverviewColumns,
   OverviewLayout,
+  OverviewMode,
 } from "./features/overlay/types";
 
 export type Drag = {
-  overlay: OverlayKey;
+  overlay: DraggableKey;
   start: Point;
   cursor: Point;
   rect: Rectangle;
@@ -41,7 +43,8 @@ type State = {
   buildOrderView: unknown;
   /** Null while the build order isn't shown. */
   buildOrderRects: BuildOrderRects | null;
-  overviewOpen: boolean;
+  overviewMode: OverviewMode;
+  overviewColumns: OverviewColumns;
   /** Null until it's been measured. */
   overviewLayout: OverviewLayout | null;
   newBuildOrderRequest: NewBuildOrderRequest | null;
@@ -59,7 +62,7 @@ type State = {
 export const state: State = {
   overlays: { buildOrders: true, hotkeys: true },
   overlaysBeforeSettings: { buildOrders: true, hotkeys: true },
-  overlayPositions: { buildOrders: null, hotkeys: null },
+  overlayPositions: { buildOrders: null, hotkeys: null, overview: null },
   hidden: false,
   repositioning: false,
   drag: null,
@@ -73,7 +76,8 @@ export const state: State = {
   buildOrderContent: null,
   buildOrderView: null,
   buildOrderRects: null,
-  overviewOpen: false,
+  overviewMode: "closed",
+  overviewColumns: 2,
   overviewLayout: null,
   newBuildOrderRequest: null,
 

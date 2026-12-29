@@ -27,6 +27,7 @@ import {
   loadKeybindings,
   loadOverlayPositions,
   loadOverlays,
+  loadOverviewColumns,
 } from "./features/settings/settingsStore";
 import { state } from "./state";
 import { broadcast, isOpen, windows } from "./windows";
@@ -39,6 +40,7 @@ function resetState() {
   state.drag = null;
   state.overlays = loadOverlays();
   state.overlayPositions = loadOverlayPositions();
+  state.overviewColumns = loadOverviewColumns();
   state.keybindings = loadKeybindings();
 }
 

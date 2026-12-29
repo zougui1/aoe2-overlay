@@ -1,7 +1,7 @@
 import type { Rectangle } from "electron";
 import { state } from "../../state";
 import { broadcast, isOpen, windows } from "../../windows";
-import { applyOverviewPosition } from "../build-order/overview";
+import { applyOverviewPosition, placeOverview } from "../build-order/overview";
 import { saveOverlayPositions } from "../settings/settingsStore";
 import {
   getBuildOrderContent,
@@ -10,7 +10,7 @@ import {
   isDefaultPosition,
 } from "./overlayPositions";
 import { applySettingsCover } from "./settingsCover";
-import type { OverlayKey } from "./types";
+import type { DraggableKey, OverlayKey } from "./types";
 
 /** Where an overlay is on screen. */
 export function getOverlayRect(overlay: OverlayKey): Rectangle {
@@ -83,7 +83,7 @@ function applyBuildOrderPosition() {
   applyOverviewPosition();
 }
 
-export function applyPosition(overlay: OverlayKey) {
+export function applyPosition(overlay: DraggableKey) {
   // It follows the cursor until it's dropped.
   if (state.drag?.overlay === overlay) {
     return;
@@ -91,17 +91,20 @@ export function applyPosition(overlay: OverlayKey) {
 
   if (overlay === "hotkeys") {
     windows.hotkeys?.setBounds(getOverlayRect("hotkeys"));
+  } else if (overlay === "overview") {
+    placeOverview();
   } else {
     applyBuildOrderPosition();
   }
 }
 
 export function areOverlaysMoved(): boolean {
-  const { buildOrders, hotkeys } = state.overlayPositions;
+  const { buildOrders, hotkeys, overview } = state.overlayPositions;
 
   return (
     !isDefaultPosition("buildOrders", buildOrders) ||
-    !isDefaultPosition("hotkeys", hotkeys)
+    !isDefaultPosition("hotkeys", hotkeys) ||
+    overview !== null
   );
 }
 
@@ -122,7 +125,11 @@ export function applyPositions() {
 
 export function resetPositions() {
   state.drag = null;
-  state.overlayPositions = { buildOrders: null, hotkeys: null };
+  state.overlayPositions = {
+    buildOrders: null,
+    hotkeys: null,
+    overview: null,
+  };
   saveOverlayPositions(state.overlayPositions);
   applyPositions();
 }

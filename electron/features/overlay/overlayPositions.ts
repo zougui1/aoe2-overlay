@@ -258,6 +258,51 @@ export function getDroppedBuildOrder(
   };
 }
 
+/** Null while the screen it was dropped on is unplugged. */
+export function getPinnedOverviewBounds(
+  saved: OverlayPosition,
+  size: Size,
+): Rectangle | null {
+  // A point that's inside the overview whatever its size is.
+  const x = saved.x + 1;
+  const y = saved.y + (saved.anchor === "bottom" ? -1 : 1);
+
+  const isOnScreen = screen
+    .getAllDisplays()
+    .some((display) => isInDisplay(display, x, y));
+
+  if (!isOnScreen) {
+    return null;
+  }
+
+  const { workArea } = screen.getDisplayNearestPoint({ x, y });
+  const width = Math.min(Math.ceil(size.width), workArea.width);
+  const height = Math.min(Math.ceil(size.height), workArea.height);
+  const top = Math.round(getTop(saved, height));
+
+  // It may have grown since it was dropped.
+  return {
+    x: clamp(saved.x, workArea.x, workArea.x + workArea.width - width),
+    y: clamp(top, workArea.y, workArea.y + workArea.height - height),
+    width,
+    height,
+  };
+}
+
+export function getDroppedOverview(dropped: Rectangle): OverlayPosition {
+  const { x, y, height } = fitInDisplay(dropped);
+  const { workArea } = screen.getDisplayMatching(dropped);
+
+  // Grow towards the side of the screen with the most room.
+  const isInTopHalf = y + height / 2 < workArea.y + workArea.height / 2;
+
+  return {
+    x,
+    y: isInTopHalf ? y : y + height,
+    anchor: isInTopHalf ? "top" : "bottom",
+  };
+}
+
 /**
  * Puts the overview next to the build order, wherever there's enough room, and
  * beside the hotkeys when they're shown.

@@ -18,7 +18,6 @@ function getKeyNames({ UiohookKey }: Uiohook): Map<number, string> {
     [UiohookKey.Tab, "Tab"],
     [UiohookKey.Backspace, "Backspace"],
     [UiohookKey.Enter, "Return"],
-    [UiohookKey.Escape, "Escape"],
     [UiohookKey.ArrowUp, "Up"],
     [UiohookKey.ArrowDown, "Down"],
     [UiohookKey.ArrowLeft, "Left"],

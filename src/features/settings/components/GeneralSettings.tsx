@@ -1,5 +1,6 @@
 import type { Overlays } from "@main/features/overlay/types";
 import { useEffect } from "react";
+import { useOverviewColumns } from "@/features/build-order/hooks/useOverviewColumns";
 import { useOverlays } from "@/features/overlay/hooks/useOverlays";
 import { useOverlaysMoved } from "@/features/overlay/hooks/useOverlaysMoved";
 import { useRepositioning } from "@/features/overlay/hooks/useRepositioning";
@@ -13,6 +14,7 @@ export function GeneralSettings() {
   const overlays = useOverlays();
   const repositioning = useRepositioning();
   const moved = useOverlaysMoved();
+  const overviewColumns = useOverviewColumns();
 
   // Stop repositioning when switching to another section.
   useEffect(() => {
@@ -41,6 +43,14 @@ export function GeneralSettings() {
         checked={overlays.hotkeys}
         onChange={(hotkeys) => changeOverlays({ hotkeys })}
       />
+      <Switch
+        label="Two-column overview"
+        description="Show the build order overview in two columns instead of one"
+        checked={overviewColumns === 2}
+        onChange={(twoColumns) => {
+          window.ipcRenderer.send("set-overview-columns", twoColumns ? 2 : 1);
+        }}
+      />
 
       <div
         className={`flex items-center justify-between gap-4 rounded-md px-2 py-2 ${
@@ -56,7 +66,7 @@ export function GeneralSettings() {
             className={`text-xs ${repositioning ? "text-amber-200" : "text-white/60"}`}
           >
             {repositioning
-              ? "Drag the overlays around to change their position, on any of your screens. Their buttons and keybindings are off until you're done."
+              ? "Drag the overlays around to change their position, on any of your screens. The overview can be moved too if you clicked its button to keep it open. Their buttons and keybindings are off until you're done."
               : "Where the overlays are on your screens"}
           </span>
         </div>

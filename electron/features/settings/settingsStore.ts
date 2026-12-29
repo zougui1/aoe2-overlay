@@ -11,11 +11,13 @@ import type {
   OverlayPosition,
   OverlayPositions,
   Overlays,
+  OverviewColumns,
 } from "../overlay/types";
 
 type Settings = {
   overlays: Overlays;
   overlayPositions: OverlayPositions;
+  overview: { columns: OverviewColumns };
   keybindings: Keybindings;
   gameHotkeys: HotkeySettings;
 };
@@ -104,11 +106,20 @@ export function loadOverlayPositions(): OverlayPositions {
   return {
     buildOrders: parsePosition(saved?.buildOrders),
     hotkeys: parsePosition(saved?.hotkeys),
+    overview: parsePosition(saved?.overview),
   };
 }
 
 export function saveOverlayPositions(overlayPositions: OverlayPositions) {
   saveSettings({ overlayPositions });
+}
+
+export function loadOverviewColumns(): OverviewColumns {
+  return readSettings().overview?.columns === 1 ? 1 : 2;
+}
+
+export function saveOverviewColumns(columns: OverviewColumns) {
+  saveSettings({ overview: { columns } });
 }
 
 export function loadKeybindings(): Keybindings {

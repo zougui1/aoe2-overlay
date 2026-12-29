@@ -9,7 +9,7 @@ import {
   setHotkeysHeight,
 } from "./placement";
 import { setBuildOrderContent, setRepositioning } from "./repositioning";
-import type { OverlayKey, Overlays } from "./types";
+import type { DraggableKey, Overlays } from "./types";
 
 export function registerOverlayIpc() {
   ipcMain.handle("get-hidden", () => state.hidden);
@@ -42,7 +42,7 @@ export function registerOverlayIpc() {
 
   ipcMain.on(
     "start-overlay-drag",
-    (_event, overlay: OverlayKey, cursor: Point) => {
+    (_event, overlay: DraggableKey, cursor: Point) => {
       startDrag(overlay, cursor);
     },
   );

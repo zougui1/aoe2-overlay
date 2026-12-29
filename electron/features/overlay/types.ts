@@ -7,6 +7,14 @@ export type Overlays = {
 
 export type OverlayKey = keyof Overlays;
 
+/** Everything that can be repositioned. */
+export type DraggableKey = OverlayKey | "overview";
+
+/** Previewed while its button is hovered, clicking the button pins it. */
+export type OverviewMode = "closed" | "hovered" | "pinned";
+
+export type OverviewColumns = 1 | 2;
+
 /** Parts of the build order overlay, relative to its window. */
 export type BuildOrderRects = {
   /** The steps and the background tasks. */
@@ -31,8 +39,11 @@ export type OverlayPosition = {
   horizontal?: "left" | "right";
 };
 
-/** Overlays that were never moved are null. */
-export type OverlayPositions = Record<OverlayKey, OverlayPosition | null>;
+/**
+ * Overlays that were never moved are null. The position of the overview is only
+ * used while it's pinned.
+ */
+export type OverlayPositions = Record<DraggableKey, OverlayPosition | null>;
 
 /**
  * Where the content is aligned in the build order windows, which are bigger than

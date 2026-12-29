@@ -1,9 +1,9 @@
 import { PointerEvent, useEffect, useRef } from "react";
-import type { OverlayKey } from "@main/features/overlay/types";
+import type { DraggableKey } from "@main/features/overlay/types";
 import { useRepositioning } from "../hooks/useRepositioning";
 
 type Props = {
-  overlay: OverlayKey;
+  overlay: DraggableKey;
 };
 
 function getCursor(event: PointerEvent) {

@@ -28,7 +28,13 @@ export function App() {
       );
 
     case "#overview-button":
-      return <OverviewButtonWindow label="Overview" channel="toggle-overview" />;
+      return (
+        <OverviewButtonWindow
+          label="Overview"
+          channel="toggle-overview"
+          hoverChannel="set-overview-hovered"
+        />
+      );
 
     case "#overview-close":
       return (
