@@ -7,7 +7,7 @@ import type { Draft, DraftStep } from "./types";
 
 // Steps are edited either from the tab of a civ or for every civ at once, in
 // which case the civ is undefined. A step is shared between civs until it's
-// changed for only some of them, the others then keep a copy of the original.
+// changed from the tab of one, the others then keep a copy of the original.
 
 type ShownStep = {
   step: DraftStep;
@@ -26,21 +26,6 @@ function getBaseCiv(civs: Civ[], civ: Civ): Civ | undefined {
   return earlierCivs.at(-1);
 }
 
-/** The civs based on this one, directly or not. */
-export function getFollowers(civs: Civ[], civ: Civ): Civ[] {
-  function isFollower(other: Civ): boolean {
-    const base = getBaseCiv(civs, other);
-
-    if (base === undefined) {
-      return false;
-    }
-
-    return base === civ || isFollower(base);
-  }
-
-  return civs.filter(isFollower);
-}
-
 export function getShownSteps(
   draft: Draft,
   stage: Stage,
@@ -55,43 +40,17 @@ export function getShownSteps(
   return steps.filter(({ step }) => getStepCivs(draft, step).includes(civ));
 }
 
-/** Whether a change made to a step from the tab of a civ applies to another one. */
-function isAffected(
-  draft: Draft,
-  step: DraftStep,
-  editedCiv: Civ | undefined,
-  civ: Civ,
-): boolean {
-  if (!editedCiv || civ === editedCiv) {
-    return true;
-  }
-
-  if (!draft.syncCivs) {
-    return false;
-  }
-
-  return (
-    step.addedFrom === editedCiv ||
-    getFollowers(draft.civs, editedCiv).includes(civ)
-  );
-}
-
 /** Splits a step between the civs a change applies to and the other ones. */
 function splitStep(
   draft: Draft,
   step: DraftStep,
   editedCiv?: Civ,
 ): { changed: DraftStep; kept: DraftStep[] } {
-  const affectedCivs: Civ[] = [];
-  const keptCivs: Civ[] = [];
-
-  for (const civ of getStepCivs(draft, step)) {
-    if (isAffected(draft, step, editedCiv, civ)) {
-      affectedCivs.push(civ);
-    } else {
-      keptCivs.push(civ);
-    }
+  if (!editedCiv) {
+    return { changed: step, kept: [] };
   }
+
+  const keptCivs = getStepCivs(draft, step).filter((civ) => civ !== editedCiv);
 
   if (keptCivs.length === 0) {
     return { changed: step, kept: [] };
@@ -99,7 +58,7 @@ function splitStep(
 
   return {
     // This one keeps the id, so the input being typed in doesn't lose the focus.
-    changed: { ...step, civs: affectedCivs },
+    changed: { ...step, civs: [editedCiv] },
     kept: [{ ...step, id: crypto.randomUUID(), civs: keptCivs }],
   };
 }
@@ -177,7 +136,6 @@ function addMissingResearches(
       {
         ...createEmptyStep(),
         taskIcon: research.icon,
-        addedFrom: addedStep.addedFrom,
         civs: isForEveryCiv ? [] : missingCivs,
       },
     ]);
@@ -196,8 +154,7 @@ export function addStep(
   const steps = draft.rows[stage];
   const step: DraftStep = {
     ...createEmptyStep(),
-    addedFrom: civ,
-    civs: civ && !draft.syncCivs ? [civ] : [],
+    civs: civ ? [civ] : [],
   };
 
   // Insert it before the next step of the tab rather than right after the

@@ -105,10 +105,6 @@ export function toBuildOrder(draft: Draft): BuildOrder {
     buildOrder.maps = draft.maps;
   }
 
-  if (draft.civs.length > 1 && !draft.syncCivs) {
-    buildOrder.syncCivs = false;
-  }
-
   for (const stage of stageKeys) {
     const steps = draft.rows[stage].filter((step) => !isStepEmpty(step));
 

@@ -117,7 +117,7 @@ function mergeSplitSteps(draft: Draft, steps: DraftStep[]): DraftStep[] {
  * keep following the changes made to the other steps.
  */
 export function toDraft(buildOrder: BuildOrder): Draft {
-  const { civs = [], maps = [], tags = [], syncCivs = true } = buildOrder;
+  const { civs = [], maps = [], tags = [] } = buildOrder;
   const isGeneric = civs.every((civ) => civ === "generic");
 
   const draft: Draft = {
@@ -126,7 +126,6 @@ export function toDraft(buildOrder: BuildOrder): Draft {
     tags,
     civs: isGeneric ? [] : civs,
     maps,
-    syncCivs,
   };
 
   for (const stage of stageKeys) {

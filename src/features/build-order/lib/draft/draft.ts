@@ -27,7 +27,6 @@ export function createEmptyDraft(): Draft {
     tags: [],
     civs: [],
     maps: [],
-    syncCivs: true,
     rows: {
       dark: [],
       researchingFeudal: [],

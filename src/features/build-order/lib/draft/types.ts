@@ -21,8 +21,6 @@ export interface DraftStep {
   civs: Civ[];
   /** Empty when the step is for every map. */
   maps: GameMap[];
-  /** Civ whose tab the step was added from. */
-  addedFrom?: Civ;
 }
 
 export interface Draft {
@@ -30,7 +28,5 @@ export interface Draft {
   tags: string[];
   civs: Civ[];
   maps: GameMap[];
-  /** Whether changing a step for a civ also changes it for the civs based on it. */
-  syncCivs: boolean;
   rows: Record<Stage, DraftStep[]>;
 }

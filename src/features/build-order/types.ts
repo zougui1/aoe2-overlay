@@ -78,8 +78,6 @@ export interface BuildOrder {
   tags?: Tag[];
   civs?: Civ[];
   maps?: GameMap[];
-  /** Only used by the form, see Draft. */
-  syncCivs?: boolean;
   rows: Partial<Record<Stage, TableRow[]>>;
 }
 

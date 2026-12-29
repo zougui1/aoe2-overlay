@@ -259,7 +259,6 @@ export function BuildOrderForm({
             draft={draft}
             activeCiv={activeCiv}
             onSelect={selectCiv}
-            onSyncChange={(syncCivs) => changeDraft({ syncCivs })}
           />
         )}
 
