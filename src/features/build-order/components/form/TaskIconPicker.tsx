@@ -23,7 +23,7 @@ type Props = {
   onClose: () => void;
 };
 
-const COLUMNS = 9;
+const COLUMNS = 10;
 /** Space around the popup, in pixels. */
 const GAP = 6;
 

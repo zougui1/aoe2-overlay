@@ -4,6 +4,7 @@ import type { Stage } from "./data/stages";
 import type { Tag } from "./data/tags";
 
 export type TaskIcon =
+  | "FOOD"
   | "SHEEP"
   | "WOOD"
   | "BOAR"
@@ -25,6 +26,8 @@ export type TaskIcon =
   | "BOW_SAW"
   | "LOOM"
   | "HEAVY_PLOW"
+  | "FLETCHING"
+  | "BODKIN_ARROW"
   | "BARRACKS"
   | "ARCHERY_RANGE"
   | "STABLE"
@@ -34,6 +37,8 @@ export type TaskIcon =
   | "PALISADE_WALL"
   | "WATCH_TOWER"
   | "VILLAGER"
+  | "MILITIA"
+  | "MAN_AT_ARMS"
   | "SPEARMAN"
   | "ARCHER"
   | "SCOUT"

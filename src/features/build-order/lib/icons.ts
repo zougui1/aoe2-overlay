@@ -17,6 +17,7 @@ function getIcon(name: string): string {
 }
 
 export const taskIcons: Record<TaskIcon, string> = {
+  FOOD: getIcon("food"),
   SHEEP: getIcon("sheep"),
   WOOD: getIcon("wood"),
   BOAR: getIcon("boar"),
@@ -38,6 +39,8 @@ export const taskIcons: Record<TaskIcon, string> = {
   BOW_SAW: getIcon("bow_saw"),
   LOOM: getIcon("loom"),
   HEAVY_PLOW: getIcon("heavy_plow"),
+  FLETCHING: getIcon("fletching"),
+  BODKIN_ARROW: getIcon("bodkin_arrow"),
   BARRACKS: getIcon("barracks"),
   ARCHERY_RANGE: getIcon("archery_range"),
   STABLE: getIcon("stable"),
@@ -47,6 +50,8 @@ export const taskIcons: Record<TaskIcon, string> = {
   PALISADE_WALL: getIcon("palisade_wall"),
   WATCH_TOWER: getIcon("watch_tower"),
   VILLAGER: getIcon("female_villager"),
+  MILITIA: getIcon("militia"),
+  MAN_AT_ARMS: getIcon("man-at-arms"),
   SPEARMAN: getIcon("spearman"),
   ARCHER: getIcon("archer"),
   SCOUT: getIcon("scout_cavalry"),

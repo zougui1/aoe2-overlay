@@ -25,6 +25,7 @@ type TaskInfo = {
 };
 
 export const taskInfos: Record<TaskIcon, TaskInfo> = {
+  FOOD: { label: "Food", group: "resources", resource: "food", target: "food" },
   SHEEP: {
     label: "Sheep",
     group: "resources",
@@ -120,6 +121,16 @@ export const taskInfos: Record<TaskIcon, TaskInfo> = {
     group: "upgrades",
     note: "Research heavy plow",
   },
+  FLETCHING: {
+    label: "Fletching",
+    group: "upgrades",
+    note: "Research fletching",
+  },
+  BODKIN_ARROW: {
+    label: "Bodkin arrow",
+    group: "upgrades",
+    note: "Research bodkin arrow",
+  },
 
   FEUDAL_AGE: {
     label: "Feudal Age",
@@ -142,6 +153,18 @@ export const taskInfos: Record<TaskIcon, TaskInfo> = {
     group: "units",
     note: "Make villagers",
     unit: { one: "villager", many: "villagers" },
+  },
+  MILITIA: {
+    label: "Militia",
+    group: "units",
+    note: "Make militia",
+    unit: { one: "militia", many: "militia" },
+  },
+  MAN_AT_ARMS: {
+    label: "MAA",
+    group: "units",
+    note: "Make MAA",
+    unit: { one: "MAA", many: "MAA" },
   },
   SPEARMAN: {
     label: "Spear",
