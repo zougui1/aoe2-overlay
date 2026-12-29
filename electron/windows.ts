@@ -6,6 +6,9 @@ import type { HotkeyWindow } from "./features/game-hotkeys/hotkeyWindow";
 type Windows = {
   picker: BrowserWindow | null;
   buildOrder: BrowserWindow | null;
+  overview: BrowserWindow | null;
+  overviewButton: BrowserWindow | null;
+  overviewClose: BrowserWindow | null;
   hotkeys: HotkeyWindow | null;
   settings: BrowserWindow | null;
 };
@@ -13,6 +16,9 @@ type Windows = {
 export const windows: Windows = {
   picker: null,
   buildOrder: null,
+  overview: null,
+  overviewButton: null,
+  overviewClose: null,
   hotkeys: null,
   settings: null,
 };

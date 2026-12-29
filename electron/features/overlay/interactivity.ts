@@ -1,16 +1,38 @@
+import type { BrowserWindow } from "electron";
 import { state } from "../../state";
 import { broadcast, isOpen, windows } from "../../windows";
+import { intersects } from "./overlayPositions";
+
+function setButtonEnabled(window: BrowserWindow | null, enabled: boolean) {
+  if (!isOpen(window)) {
+    return;
+  }
+
+  // A covered button would take the clicks meant for the settings.
+  const covered =
+    state.settingsCover !== null &&
+    intersects(window.getBounds(), state.settingsCover);
+
+  window.setIgnoreMouseEvents(!enabled || covered);
+}
 
 /** Decides which windows take the clicks, the others let them through to the game. */
 export function applyInteractivity() {
   const { overlays, hidden, repositioning, pickerClickThrough } = state;
-  const { picker, buildOrder, hotkeys } = windows;
+  const { picker, buildOrder, overviewButton, overviewClose, hotkeys } =
+    windows;
 
   if (isOpen(picker)) {
     picker.setIgnoreMouseEvents(pickerClickThrough);
   }
 
   hotkeys?.setButtonEnabled(overlays.hotkeys && !hidden && !repositioning);
+
+  const overviewClickable =
+    state.buildOrderRects !== null && !hidden && !repositioning;
+
+  setButtonEnabled(overviewButton, overviewClickable);
+  setButtonEnabled(overviewClose, overviewClickable && state.overviewOpen);
 
   // The overlays only take clicks to be dragged.
   if (isOpen(buildOrder)) {

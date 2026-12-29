@@ -1,5 +1,6 @@
 import type { BrowserWindow, Rectangle } from "electron";
 import { isOpen } from "../../windows";
+import { intersects } from "../overlay/overlayPositions";
 import { createOverlayWindow } from "../overlay/overlayWindow";
 import { sendSettingsCover } from "../overlay/settingsCover";
 
@@ -20,15 +21,6 @@ function getButtonBounds({ x, y, width }: Rectangle): Rectangle {
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
   };
-}
-
-function intersects(a: Rectangle, b: Rectangle): boolean {
-  return (
-    a.x < b.x + b.width &&
-    a.x + a.width > b.x &&
-    a.y < b.y + b.height &&
-    a.y + a.height > b.y
-  );
 }
 
 /**

@@ -1,6 +1,10 @@
 import { app, BrowserWindow, screen } from "electron";
 import { registerBuildOrderIpc } from "./features/build-order/ipc";
 import { createBuildOrderWindow } from "./features/build-order/buildOrderWindow";
+import {
+  closeOverviewWindows,
+  createOverviewWindows,
+} from "./features/build-order/overview";
 import { createPickerWindow } from "./features/build-order/pickerWindow";
 import {
   startGameHotkeys,
@@ -49,6 +53,9 @@ function createWindows() {
   const hotkeys = createHotkeyWindow(getOverlayRect("hotkeys"));
   windows.hotkeys = hotkeys;
 
+  // Created last to go above the other overlays when there's no room beside them.
+  createOverviewWindows();
+
   // The overlays can't be focused or closed by the user, so they would keep the
   // app running if they weren't closed along with the picker.
   picker.on("closed", () => {
@@ -63,6 +70,8 @@ function createWindows() {
     if (isOpen(hotkeys.win)) {
       hotkeys.win.close();
     }
+
+    closeOverviewWindows();
 
     if (isOpen(windows.buildOrder)) {
       windows.buildOrder.close();

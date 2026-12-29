@@ -6,9 +6,11 @@ import {
 } from "./features/keybindings/keybindings";
 import type {
   BuildOrderLayout,
+  BuildOrderRects,
   OverlayKey,
   OverlayPositions,
   Overlays,
+  OverviewLayout,
 } from "./features/overlay/types";
 
 export type Drag = {
@@ -37,7 +39,15 @@ type State = {
   buildOrderContent: Size | null;
   /** Opaque here, it's only relayed from the picker to the overlay. */
   buildOrderView: unknown;
+  /** Null while the build order isn't shown. */
+  buildOrderRects: BuildOrderRects | null;
+  overviewOpen: boolean;
+  /** Null until it's been measured. */
+  overviewLayout: OverviewLayout | null;
   newBuildOrderRequest: NewBuildOrderRequest | null;
+
+  /** Area the overlays leave to the settings. */
+  settingsCover: Rectangle | null;
 
   hotkeysHeight: number;
   pickingHotkeyFile: boolean;
@@ -62,7 +72,12 @@ export const state: State = {
   buildOrderLayout: { horizontal: "right", vertical: "bottom" },
   buildOrderContent: null,
   buildOrderView: null,
+  buildOrderRects: null,
+  overviewOpen: false,
+  overviewLayout: null,
   newBuildOrderRequest: null,
+
+  settingsCover: null,
 
   hotkeysHeight: 232,
   pickingHotkeyFile: false,

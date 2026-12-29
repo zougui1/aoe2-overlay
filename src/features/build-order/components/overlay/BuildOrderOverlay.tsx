@@ -1,6 +1,8 @@
 import type { BuildOrderLayout } from "@main/features/overlay/types";
 import { AcceleratorKeys } from "@/features/keybindings/components/AcceleratorKeys";
 import { useKeybindings } from "@/features/keybindings/hooks/useKeybindings";
+import { useBuildOrderRects } from "../../hooks/useBuildOrderRects";
+import { useOverviewOpen } from "../../hooks/useOverviewOpen";
 import { stages } from "../../data/stages";
 import { getStageIcon, resourceIcons, taskIcons } from "../../lib/icons";
 import { resources, Step, Task } from "../../types";
@@ -25,16 +27,21 @@ export function BuildOrderOverlay({
 }: Props) {
   const step = steps[stepIndex];
   const stage = stages[step.stage];
+  const overviewOpen = useOverviewOpen();
+  const { contentRef, stepsRef, buttonRef } = useBuildOrderRects();
   const progress = ((stepIndex + 1) / steps.length) * 100;
 
   const alignment = layout.vertical === "top" ? "items-start" : "items-end";
   const direction = layout.horizontal === "left" ? "flex-row-reverse" : "";
 
   return (
-    <div className={`flex gap-2 ${alignment} ${direction}`}>
+    <div ref={contentRef} className={`flex gap-2 ${alignment} ${direction}`}>
       {tasks.length > 0 && <TaskList tasks={tasks} taskStarts={taskStarts} />}
 
-      <section className="text-outline w-90 rounded-lg bg-linear-to-b from-black/50 to-black/30 px-2.5 pt-1.5 pb-2 ring-1 ring-white/10">
+      <section
+        ref={stepsRef}
+        className="text-outline w-90 rounded-lg bg-linear-to-b from-black/50 to-black/30 px-2.5 pt-1.5 pb-2 ring-1 ring-white/10"
+      >
         <header className="flex items-center gap-1.5 text-[11px] leading-5">
           <img
             src={getStageIcon(step.stage)}
@@ -44,7 +51,14 @@ export function BuildOrderOverlay({
             {stage.label}
           </span>
           <span className="truncate text-white/90">· {title}</span>
-          <span className="ml-auto shrink-0 font-semibold text-white tabular-nums">
+          {/* Only the look of it, OverviewButtonWindow goes on top for the clicks. */}
+          <span
+            ref={buttonRef}
+            className={`ml-auto shrink-0 rounded px-1.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ${overviewOpen ? "bg-amber-300/25 text-amber-200 ring-amber-300/50" : "bg-white/10 text-white/90 ring-white/20"}`}
+          >
+            Overview
+          </span>
+          <span className="shrink-0 font-semibold text-white tabular-nums">
             {stepIndex + 1}
             <span className="text-white/70">/{steps.length}</span>
           </span>

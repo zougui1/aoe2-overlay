@@ -3,6 +3,7 @@ import type { Prefill } from "@/features/build-order/lib/prefill";
 import type { BuildOrder } from "@/features/build-order/types";
 import { state } from "../../state";
 import { broadcast, windows } from "../../windows";
+import type { BuildOrderRects, OverviewLayout } from "../overlay/types";
 import { openSettings } from "../settings/settingsWindow";
 import {
   addBuildOrder,
@@ -10,6 +11,11 @@ import {
   loadBuildOrders,
   updateBuildOrder,
 } from "./buildOrderStore";
+import {
+  setBuildOrderRects,
+  setOverviewLayout,
+  setOverviewOpen,
+} from "./overview";
 import { setPickerClickThrough } from "./pickerWindow";
 
 let lastRequestId = 0;
@@ -108,6 +114,32 @@ export function registerBuildOrderIpc() {
   ipcMain.on("set-build-order-view", (_event, view: unknown) => {
     state.buildOrderView = view;
     windows.buildOrder?.webContents.send("build-order-view-changed", view);
+    windows.overview?.webContents.send("build-order-view-changed", view);
+
+    if (view === null) {
+      setOverviewOpen(false);
+    }
+  });
+
+  ipcMain.on(
+    "set-build-order-rects",
+    (_event, rects: BuildOrderRects | null) => {
+      setBuildOrderRects(rects);
+    },
+  );
+
+  ipcMain.handle("get-overview-open", () => state.overviewOpen);
+
+  ipcMain.on("toggle-overview", () => {
+    setOverviewOpen(!state.overviewOpen);
+  });
+
+  ipcMain.on("close-overview", () => {
+    setOverviewOpen(false);
+  });
+
+  ipcMain.on("set-overview-layout", (_event, layout: OverviewLayout) => {
+    setOverviewLayout(layout);
   });
 
   ipcMain.handle("get-build-order-layout", () => state.buildOrderLayout);

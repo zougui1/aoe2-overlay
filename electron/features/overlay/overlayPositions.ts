@@ -13,6 +13,9 @@ const OVERLAY_WIDTHS: Record<OverlayKey, number> = {
   hotkeys: 390,
 };
 
+/** Between the build order and its overview. */
+const OVERVIEW_GAP = 4;
+
 /** Approximate, only used to keep the steps inside the screen. */
 const STEPS_HEIGHT = 120;
 
@@ -21,6 +24,15 @@ const BUILD_ORDER_MAX_HEIGHT = 800;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(value, max));
+}
+
+export function intersects(a: Rectangle, b: Rectangle): boolean {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
 }
 
 function isInDisplay({ bounds }: Display, x: number, y: number): boolean {
@@ -244,4 +256,74 @@ export function getDroppedBuildOrder(
     anchor: isInTopHalf ? "top" : "bottom",
     horizontal,
   };
+}
+
+/**
+ * Puts the overview next to the build order, wherever there's enough room, and
+ * beside the hotkeys when they're shown.
+ */
+export function getOverviewBounds(
+  size: Size,
+  content: Rectangle,
+  layout: BuildOrderLayout,
+  hotkeys: Rectangle | null,
+): Rectangle {
+  const { workArea } = screen.getDisplayMatching(content);
+  const width = Math.min(Math.ceil(size.width), workArea.width);
+  const height = Math.min(Math.ceil(size.height), workArea.height);
+
+  const maxX = workArea.x + workArea.width - width;
+  const maxY = workArea.y + workArea.height - height;
+  const centerX = Math.round(content.x + (content.width - width) / 2);
+  const centerY = Math.round(content.y + (content.height - height) / 2);
+  const x = clamp(centerX, workArea.x, maxX);
+  const y = clamp(centerY, workArea.y, maxY);
+
+  const above = { x, y: content.y - OVERVIEW_GAP - height };
+  const below = { x, y: content.y + content.height + OVERVIEW_GAP };
+  const right = { x: content.x + content.width + OVERVIEW_GAP, y };
+  const left = { x: content.x - OVERVIEW_GAP - width, y };
+
+  // Start with the side that has the most room.
+  const candidates =
+    layout.vertical === "bottom"
+      ? [above, below, right, left]
+      : [below, above, right, left];
+
+  const position =
+    candidates.find((candidate) => {
+      return (
+        candidate.x >= workArea.x &&
+        candidate.x <= maxX &&
+        candidate.y >= workArea.y &&
+        candidate.y <= maxY
+      );
+    }) ?? candidates[0];
+
+  const bounds = {
+    x: clamp(position.x, workArea.x, maxX),
+    y: clamp(position.y, workArea.y, maxY),
+    width,
+    height,
+  };
+
+  if (!hotkeys || !intersects(bounds, hotkeys)) {
+    return bounds;
+  }
+
+  const besideHotkeys = [
+    hotkeys.x + hotkeys.width + OVERVIEW_GAP,
+    hotkeys.x - OVERVIEW_GAP - width,
+  ]
+    .map((besideX) => ({ ...bounds, x: besideX }))
+    .filter((beside) => {
+      return (
+        beside.x >= workArea.x &&
+        beside.x <= maxX &&
+        !intersects(beside, content)
+      );
+    })
+    .sort((a, b) => Math.abs(a.x - bounds.x) - Math.abs(b.x - bounds.x));
+
+  return besideHotkeys[0] ?? bounds;
 }

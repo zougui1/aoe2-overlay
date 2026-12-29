@@ -1,6 +1,7 @@
 import type { Rectangle } from "electron";
 import { state } from "../../state";
 import { broadcast, isOpen, windows } from "../../windows";
+import { applyOverviewPosition } from "../build-order/overview";
 import { saveOverlayPositions } from "../settings/settingsStore";
 import {
   getBuildOrderContent,
@@ -78,6 +79,8 @@ function applyBuildOrderPosition() {
     state.buildOrderLayout = layout;
     broadcast("build-order-layout-changed", layout);
   }
+
+  applyOverviewPosition();
 }
 
 export function applyPosition(overlay: OverlayKey) {

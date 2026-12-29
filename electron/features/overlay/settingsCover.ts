@@ -1,6 +1,7 @@
 import { BrowserWindow, Rectangle } from "electron";
 import { state } from "../../state";
 import { isOpen, windows } from "../../windows";
+import { applyInteractivity } from "./interactivity";
 import { getBuildOrderWindow } from "./overlayPositions";
 
 /** Sends the covered area to an overlay, relative to its window. */
@@ -46,7 +47,13 @@ function getSettingsCover(): Rectangle | null {
 export function applySettingsCover() {
   const cover = getSettingsCover();
 
+  state.settingsCover = cover;
+  applyInteractivity();
   windows.hotkeys?.setCover(cover);
+
+  if (isOpen(windows.overview)) {
+    sendSettingsCover(windows.overview, windows.overview.getBounds(), cover);
+  }
 
   // No need to do it for the picker, the settings are its child.
   if (isOpen(windows.buildOrder)) {

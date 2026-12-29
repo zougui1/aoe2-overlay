@@ -1,4 +1,6 @@
 import { BuildOrderWindow } from "./features/build-order/components/overlay/BuildOrderWindow";
+import { OverviewButtonWindow } from "./features/build-order/components/overview/OverviewButtonWindow";
+import { OverviewWindow } from "./features/build-order/components/overview/OverviewWindow";
 import { PickerWindow } from "./features/build-order/components/picker/PickerWindow";
 import { HotkeyOverlay } from "./features/game-hotkeys/components/HotkeyOverlay";
 import { HotkeySettingsButton } from "./features/game-hotkeys/components/HotkeySettingsButton";
@@ -16,6 +18,21 @@ export function App() {
         <SettingsCover>
           <BuildOrderWindow />
         </SettingsCover>
+      );
+
+    case "#overview":
+      return (
+        <SettingsCover>
+          <OverviewWindow />
+        </SettingsCover>
+      );
+
+    case "#overview-button":
+      return <OverviewButtonWindow label="Overview" channel="toggle-overview" />;
+
+    case "#overview-close":
+      return (
+        <OverviewButtonWindow label="Close overview" channel="close-overview" />
       );
 
     case "#hotkeys":
